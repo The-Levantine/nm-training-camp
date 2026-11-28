@@ -1,0 +1,1 @@
+# nm-training-camp
