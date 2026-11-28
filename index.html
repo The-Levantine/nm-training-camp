@@ -1,2057 +1,1466 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>N&amp;M Training Camp — Cyber Readiness Simulator</title>
+  <title>N&amp;M Training Camp — Cyber Readiness Lab</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            cyber: {
-              bg: '#090d16',
-              card: '#111827',
-              panel: '#1a2333',
-              border: '#263349',
-              accent: '#10b981',
-              cyan: '#06b6d4',
-              amber: '#f59e0b',
-              danger: '#ef4444',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
     body {
-      background-color: #090d16;
-      color: #f3f4f6;
       font-family: 'Inter', sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      background-color: #070d14;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 45%);
+      min-height: 100vh;
     }
-    .cyber-grid {
-      background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
     .glass-card {
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(15, 23, 36, 0.88);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(55, 65, 81, 0.7);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .mission-card {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .mission-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.65);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.14);
     }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.25); }
-      50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.55); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
-    .glow-emerald {
-      animation: pulseGlow 2.6s infinite;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #090d16; }
-    ::-webkit-scrollbar-thumb { background: #263349; border-radius: 9999px; }
+    .live-dot { animation: pulseGlow 1.8s infinite; }
   </style>
 </head>
-<body class="cyber-grid min-h-screen flex flex-col selection:bg-emerald-500 selection:text-slate-950">
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 glass-card border-b border-slate-800">
-    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
-      <!-- Brand Logo -->
-      <button id="navHomeBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition">
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#080f18]/95 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="navigateTo('hub')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-black text-slate-950 text-sm tracking-tight shadow-lg shadow-emerald-500/20">
           N&amp;M
         </div>
         <div>
-          <div class="font-extrabold text-sm sm:text-base tracking-tight text-white leading-none">
-            N&amp;M <span class="text-emerald-400">Training Camp</span>
+          <div class="font-extrabold text-sm sm:text-base text-white tracking-tight group-hover:text-emerald-300 transition">
+            N&amp;M Training Camp
           </div>
-          <div class="text-[10px] sm:text-xs font-mono text-slate-400 mt-0.5">
-            CYBER READINESS LAB
+          <div class="text-[10px] sm:text-[11px] font-semibold tracking-widest text-slate-400 uppercase">
+            Cyber Readiness Lab
           </div>
         </div>
       </button>
 
-      <!-- Action Buttons -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="openQrBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm13 0h2m2 0h1m-5 4h2m2 0h1m-4-2h4"/>
-          </svg>
-          <span class="hidden sm:inline">Class QR</span>
+        <button onclick="openQrModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 transition">
+          <span>📱</span><span>Class QR</span>
         </button>
 
-        <button id="navLeaderboardBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition active:scale-95">
+        <button onclick="navigateTo('leaderboard')" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
           <span>🏆</span>
           <span class="hidden sm:inline">Rankings</span>
-          <span id="headerPlayerCount" class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[10px]">0</span>
+          <span id="nav-player-count" class="px-1.5 py-0.5 text-[11px] rounded bg-amber-500/20 text-amber-300 font-bold">0</span>
         </button>
 
-        <button id="openAdminBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 flex items-center gap-1 transition active:scale-95" title="Admin Console">
-          <span>⚙️</span>
-          <span class="hidden sm:inline">Admin</span>
+        <button onclick="openAdminGate()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition">
+          <span>⚙️</span><span class="hidden sm:inline">Admin</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- TOAST / NOTIFICATION BANNER -->
-  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+  <!-- MAIN APP CONTAINER -->
+  <main id="app-root" class="max-w-5xl mx-auto px-4 py-6 sm:py-8"></main>
 
-  <!-- MAIN CONTENT AREA -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
-
-    <!-- =========================================================
-         VIEW 1: ONBOARDING / PLAYER REGISTRATION
-    ========================================================== -->
-    <section id="viewOnboarding" class="max-w-lg mx-auto">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-800">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono mb-4">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          LIVE MULTIPLAYER ARENA
-        </div>
-
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">N&amp;M Training Camp</span>
-        </h1>
-        <p class="text-slate-400 text-sm mt-2 leading-relaxed">
-          Complete all <strong class="text-slate-200">4 interactive security missions</strong> as fast and accurately as possible. First trainee to finish all 4 missions with top defense points claims the champion rank!
-        </p>
-
-        <!-- Registration Form -->
-        <form id="joinForm" class="mt-6 space-y-4">
-          <div>
-            <label for="playerNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-              Trainee Full Name <span class="text-rose-400">*</span>
-            </label>
-            <input
-              type="text"
-              id="playerNameInput"
-              required
-              maxlength="28"
-              placeholder="e.g., Karim Haddad"
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 text-base transition"
-            />
-          </div>
-
-          <div>
-            <label for="playerDeptInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-              Assigned Department
-            </label>
-            <select
-              id="playerDeptInput"
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-white focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 text-base transition"
-            >
-              <option value="Finance">💰 Finance &amp; Accounting</option>
-              <option value="IT">💻 IT &amp; Engineering</option>
-              <option value="HR">👥 Human Resources</option>
-              <option value="Operations">📦 Operations &amp; Logistics</option>
-              <option value="Sales">📈 Sales &amp; Marketing</option>
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            id="joinSubmitBtn"
-            class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-500/25 transition active:scale-[0.99] glow-emerald mt-2"
-          >
-            🚀 Start 4-Mission Challenge
-          </button>
-        </form>
-
-        <!-- Quick Preview of the 4 Modules -->
-        <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-2 gap-2.5 text-xs text-slate-300">
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
-            <span>🎣</span> <span>Phish Hunter</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
-            <span>🔐</span> <span>Password Forge</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
-            <span>💬</span> <span>Social Eng. Chat</span>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
-            <span>🖥️</span> <span>Desk Audit</span>
-          </div>
-        </div>
+  <!-- CLASS QR MODAL -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 text-center relative shadow-2xl border-emerald-500/40">
+      <button onclick="closeQrModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+        Scan to Join Camp
       </div>
-    </section>
-
-    <!-- =========================================================
-         VIEW 2: MISSION HUB (4-GAME HUB & SPOKE)
-    ========================================================== -->
-    <section id="viewHub" class="hidden space-y-5">
-      <!-- Player Telemetry Banner -->
-      <div class="glass-card rounded-3xl p-4 sm:p-6 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div id="hubAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/40 flex items-center justify-center text-xl font-extrabold text-emerald-300">
-            👤
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="hubPlayerName" class="text-lg sm:text-xl font-extrabold text-white">Trainee</h2>
-              <span id="hubPlayerDept" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-cyan-300 border border-slate-700">Dept</span>
-            </div>
-            <p id="hubRankBadge" class="text-xs font-mono text-emerald-400 mt-1">🔍 Security Recruit</p>
-          </div>
-        </div>
-
-        <!-- Live Stats Pills -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
-          <div class="px-3 py-2 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-slate-400">Progress</div>
-            <div id="hubProgressText" class="text-base sm:text-lg font-extrabold text-white">0 / 4</div>
-          </div>
-          <div class="px-3 py-2 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-slate-400">Score</div>
-            <div id="hubScoreText" class="text-base sm:text-lg font-extrabold text-emerald-400">0</div>
-          </div>
-          <div class="px-3 py-2 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-slate-400">Race Time</div>
-            <div id="hubTimerText" class="text-base sm:text-lg font-extrabold font-mono text-amber-300">00:00</div>
-          </div>
-        </div>
+      <h3 class="text-xl font-extrabold text-white mb-1">N&amp;M Training Camp</h3>
+      <p class="text-xs text-slate-400 mb-5">Point your phone camera at the QR code to enter your name and start the 4 cyber missions.</p>
+      <div class="bg-white p-4 rounded-2xl inline-block mx-auto shadow-inner mb-4">
+        <div id="qrcode-box"></div>
       </div>
-
-      <!-- Progress Bar -->
-      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-        <div id="hubProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
-      </div>
-
-      <!-- Completion Banner (Shown when 4/4 finished) -->
-      <div id="hubAllDoneBanner" class="hidden glass-card rounded-3xl p-5 border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-cyan-500/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <div class="text-amber-300 font-extrabold text-lg">🎉 All 4 Training Missions Completed!</div>
-          <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Your final score and race time are locked into the live class podium.</p>
-        </div>
-        <button id="hubViewPodiumBtn" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg transition">
-          🏆 View Live Rankings
-        </button>
-      </div>
-
-      <!-- 4 Module Cards Grid -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Select Any Mission (Play in Any Order)</h3>
-          <span class="text-xs text-slate-500 font-mono">100 PTS EACH</span>
-        </div>
-
-        <div id="modulesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Populated dynamically by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         VIEW 3: ACTIVE MODULE CONTAINER (BRIEFING + 4 MINI-GAMES)
-    ========================================================== -->
-    <section id="viewGame" class="hidden max-w-3xl mx-auto">
-      <!-- Top Bar Inside Game -->
-      <div class="flex items-center justify-between mb-4">
-        <button id="backToHubBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
-          ← Back to Hub
-        </button>
-        <div class="text-xs font-mono text-slate-400">
-          Race Clock: <span id="gameTimerText" class="text-amber-300 font-bold">00:00</span>
-        </div>
-      </div>
-
-      <!-- Dynamic Game Stage Card -->
-      <div id="gameStage" class="glass-card rounded-3xl p-5 sm:p-8 border border-slate-800 shadow-2xl">
-        <!-- Briefing or active game HTML injected here -->
-      </div>
-    </section>
-
-    <!-- =========================================================
-         VIEW 4: LIVE RACE LEADERBOARD & PODIUM
-    ========================================================== -->
-    <section id="viewLeaderboard" class="hidden space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="inline-flex items-center gap-2 text-xs font-mono text-emerald-400 mb-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            REAL-TIME SYNC ACTIVE
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🏆 Live Class Leaderboard</h2>
-          <p class="text-xs sm:text-sm text-slate-400">Ranked by: 1) Missions Completed (4/4) → 2) Total Score → 3) Fastest Time</p>
-        </div>
-
-        <button id="leaderboardBackBtn" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition self-start sm:self-auto">
-          ← Return to My Missions
-        </button>
-      </div>
-
-      <!-- Champion Spotlight Banner -->
-      <div id="championBanner" class="hidden rounded-3xl p-5 bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border border-amber-400/50 flex items-center gap-4">
-        <div class="text-4xl">👑</div>
-        <div>
-          <div class="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-bold">First to Finish 4/4 — Current Leader</div>
-          <div id="championName" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">—</div>
-          <div id="championMeta" class="text-xs text-slate-300 font-mono mt-0.5">—</div>
-        </div>
-      </div>
-
-      <!-- Leaderboard Table / Cards -->
-      <div class="glass-card rounded-3xl border border-slate-800 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] font-mono uppercase text-slate-400">
-                <th class="py-3.5 px-4">Rank</th>
-                <th class="py-3.5 px-3">Trainee</th>
-                <th class="py-3.5 px-3 hidden sm:table-cell">Department</th>
-                <th class="py-3.5 px-3 text-center">Missions</th>
-                <th class="py-3.5 px-3 text-right">Score</th>
-                <th class="py-3.5 px-4 text-right">Time</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboardBody" class="divide-y divide-slate-800/70 text-sm">
-              <tr>
-                <td colspan="6" class="py-10 text-center text-slate-500 text-sm">
-                  Waiting for trainees to join N&amp;M Training Camp...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         VIEW 5: PIN-PROTECTED ADMIN CONSOLE
-    ========================================================== -->
-    <section id="viewAdmin" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span class="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-mono">
-            INSTRUCTOR / ADMIN MODE
-          </span>
-          <h2 class="text-2xl font-extrabold text-white mt-1.5">N&amp;M Command &amp; Vulnerability Analytics</h2>
-        </div>
-        <button id="adminExitBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white self-start">
-          ← Exit Admin
-        </button>
-      </div>
-
-      <!-- Admin Control Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button id="adminSimBotsBtn" class="p-4 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-left transition active:scale-[0.99]">
-          <div class="font-bold text-cyan-300 text-sm">🤖 Simulate 6 Classmates</div>
-          <div class="text-xs text-slate-400 mt-1">Populate realistic demo data across all 5 departments</div>
-        </button>
-
-        <button id="adminExportCsvBtn" class="p-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-left transition active:scale-[0.99]">
-          <div class="font-bold text-emerald-300 text-sm">📊 Export Vulnerability CSV</div>
-          <div class="text-xs text-slate-400 mt-1">Download full ITM 401 metrics &amp; risk report</div>
-        </button>
-
-        <button id="adminResetAllBtn" class="p-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-left transition active:scale-[0.99]">
-          <div class="font-bold text-rose-300 text-sm">🔄 Reset Game &amp; Wipe Data</div>
-          <div class="text-xs text-slate-400 mt-1">Clears all scores &amp; forces all phones back to login</div>
-        </button>
-      </div>
-
-      <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="glass-card rounded-2xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Total Participants</div>
-          <div id="kpiTotalPlayers" class="text-2xl font-extrabold text-white mt-1">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Completed All 4</div>
-          <div id="kpiFinishers" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Avg Defense Score</div>
-          <div id="kpiAvgScore" class="text-2xl font-extrabold text-cyan-400 mt-1">0 / 400</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4 border border-slate-800">
-          <div class="text-xs text-slate-400">Phishing Trap Rate</div>
-          <div id="kpiPhishRate" class="text-2xl font-extrabold text-amber-400 mt-1">0%</div>
-        </div>
-      </div>
-
-      <!-- Department Risk & Module Weakness Breakdown -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass-card rounded-3xl p-5 border border-slate-800">
-          <h3 class="font-bold text-white text-sm mb-3">🏢 Department Readiness &amp; Risk Breakdown</h3>
-          <div id="deptAnalyticsContainer" class="space-y-3 text-xs">
-            <p class="text-slate-500">No player data recorded yet.</p>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl p-5 border border-slate-800">
-          <h3 class="font-bold text-white text-sm mb-3">🎯 Module Average Scores (Weakest Concepts)</h3>
-          <div id="moduleAnalyticsContainer" class="space-y-3 text-xs">
-            <p class="text-slate-500">No module completions recorded yet.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- =========================================================
-       MODAL 1: CLASS QR CODE SHARE MODAL
-  ========================================================== -->
-  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-slate-700 text-center relative shadow-2xl">
-      <button id="closeQrBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
-      <div class="text-xs font-mono text-cyan-400 uppercase tracking-wider">Instant Mobile Onboarding</div>
-      <h3 class="text-xl font-extrabold text-white mt-1">Scan to Join N&amp;M Camp</h3>
-      <p class="text-xs text-slate-400 mt-1">Point your phone camera at the QR code to launch the 4-mission race.</p>
-
-      <div class="my-5 p-4 bg-white rounded-2xl inline-block shadow-inner">
-        <img id="qrCodeImg" src="" alt="Class QR Code" class="w-52 h-52 mx-auto rounded-lg" onerror="this.src='https://placehold.co/220x220/ffffff/090d16?text=Copy+Link+Below'" />
-      </div>
-
-      <div class="flex items-center gap-2 bg-slate-900 p-2 rounded-xl border border-slate-800">
-        <input id="shareUrlInput" type="text" readonly class="bg-transparent text-xs text-slate-300 font-mono flex-1 px-2 focus:outline-none" />
-        <button id="copyUrlBtn" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-          Copy
-        </button>
-      </div>
+      <div id="qr-url-display" class="text-[11px] font-mono-code text-cyan-300 bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 break-all select-all"></div>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL 2: ADMIN PIN ENTRY MODAL
-  ========================================================== -->
-  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-xs w-full p-6 border border-slate-700 text-center relative shadow-2xl">
-      <button id="closePinBtn" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
-      <div class="text-2xl mb-2">🔐</div>
-      <h3 class="text-lg font-extrabold text-white">Instructor Verification</h3>
-      <p class="text-xs text-slate-400 mt-1">Enter Admin PIN to access analytics &amp; reset controls.</p>
-      <p class="text-[11px] font-mono text-emerald-400/80 mt-1">(Default Class PIN: 4010)</p>
-
-      <form id="pinForm" class="mt-4 space-y-3">
-        <input
-          type="password"
-          id="adminPinInput"
-          inputmode="numeric"
-          maxlength="6"
-          placeholder="••••"
-          class="w-full text-center tracking-[0.5em] font-mono text-xl py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-400"
-        />
-        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
-          Unlock Console
-        </button>
-      </form>
+  <!-- ADMIN PIN MODAL -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-xs w-full p-6 text-center relative shadow-2xl">
+      <button onclick="closePinModal()" class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center text-xl mx-auto mb-3">🔐</div>
+      <h3 class="text-lg font-extrabold text-white">Instructor Console</h3>
+      <p class="text-xs text-slate-400 mt-1 mb-4">Enter the 4-digit Admin PIN (Default: <span class="font-mono-code text-slate-200">4010</span>)</p>
+      <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+        onkeydown="if(event.key==='Enter') verifyAdminPin()"
+        class="w-full text-center tracking-[0.5em] text-xl font-mono-code bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-4 py-2.5 text-white outline-none mb-2" />
+      <p id="pin-error" class="text-xs text-rose-400 hidden mb-2">Incorrect PIN. Try 4010.</p>
+      <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+        Unlock Command Center
+      </button>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL 3: CUSTOM CONFIRMATION MODAL (NO window.confirm)
-  ========================================================== -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-rose-500/40 text-center shadow-2xl">
-      <div class="text-3xl mb-2">⚠️</div>
-      <h3 id="confirmTitle" class="text-lg font-extrabold text-white">Reset Entire Class Session?</h3>
-      <p id="confirmBody" class="text-xs text-slate-300 mt-2 leading-relaxed">
-        This will wipe all current player scores, reset the leaderboard, and return all connected phones to the registration screen.
-      </p>
-      <div class="mt-5 grid grid-cols-2 gap-2.5">
-        <button id="confirmCancelBtn" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">
-          Cancel
-        </button>
-        <button id="confirmProceedBtn" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs">
-          Yes, Reset All
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       APPLICATION SCRIPT (FIREBASE + 4 INTERACTIVE GAMES)
-  ========================================================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      collection,
-      getDocs
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // ---------------------------------------------------------
-    // 1. FIREBASE INITIALIZATION & STRICT PATH CONFIGURATION
-    // ---------------------------------------------------------
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'nm-training-camp-itm401';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let useCloudSync = false;
-
-    const PLAYERS_COL_PATH = ['artifacts', appId, 'public', 'data', 'nm_players'];
-    const META_DOC_PATH = ['artifacts', appId, 'public', 'data', 'nm_meta', 'sessionState'];
-
-    // ---------------------------------------------------------
-    // 2. CURRICULUM & GAME DATA (4 MODULES + INTEL BRIEFINGS)
-    // ---------------------------------------------------------
-    const MODULES_META = [
-      {
-        id: 'mod1',
-        number: '01',
-        icon: '🎣',
-        title: 'Phish Hunter: Inbox Triage',
-        subtitle: 'Inspect sender domains, URLs & urgency cues',
-        tag: 'PHISHING DEFENSE',
-        color: 'emerald',
-        briefingTitle: 'Intel Briefing: Spotting Enterprise Phishing',
-        briefingBullets: [
-          'Always verify the exact domain after the "@" symbol — attackers use lookalikes like "nm-corp-support.com" instead of your real domain.',
-          'Hover or tap-preview links before clicking; legitimate IT teams never ask you to verify passwords on third-party ".net" or IP links.',
-          'Artificial urgency ("Wire transfer needed in 15 mins!") is the #1 psychological trigger in Business Email Compromise (BEC).'
-        ]
-      },
-      {
-        id: 'mod2',
-        number: '02',
-        icon: '🔐',
-        title: 'Password Forge & MFA Lab',
-        subtitle: 'Craft uncrackable passphrases & block MFA fatigue',
-        tag: 'IDENTITY & ACCESS',
-        color: 'cyan',
-        briefingTitle: 'Intel Briefing: Passphrases & MFA Hygiene',
-        briefingBullets: [
-          'Length beats complexity: a 14+ character passphrase with mixed symbols takes centuries to brute-force compared to an 8-character password.',
-          'Never include company names ("nmcorp"), city names ("lebanon"), or keyboard walks ("qwerty", "1234") — attackers test these first.',
-          'If you receive an unexpected Multi-Factor Authentication (MFA) push prompt you did not trigger, DENY it immediately and report it.'
-        ]
-      },
-      {
-        id: 'mod3',
-        number: '03',
-        icon: '💬',
-        title: 'Social Engineering Chat Sim',
-        subtitle: 'Defend against pretexting, vishing & tailgating',
-        tag: 'HUMAN FIREWALL',
-        color: 'amber',
-        briefingTitle: 'Intel Briefing: Countering Social Engineering',
-        briefingBullets: [
-          'Pretexting occurs when an attacker invents a believable story (e.g., "IT Audit" or "Urgent Vendor") to extract credentials or internal directories.',
-          'Real IT support will NEVER ask you to read back an SMS one-time verification code over Slack, Teams, or phone.',
-          'Physical security matters: never let an unbadged visitor tailgate through secure office doors without receptionist verification.'
-        ]
-      },
-      {
-        id: 'mod4',
-        number: '04',
-        icon: '🖥️',
-        title: 'Clean Desk & Endpoint Audit',
-        subtitle: 'Spot 4 physical & workstation security hazards',
-        tag: 'ENDPOINT SECURITY',
-        color: 'purple',
-        briefingTitle: 'Intel Briefing: Clean Desk & Physical Security',
-        briefingBullets: [
-          'Lock your screen (Win+L / Ctrl+Cmd+Q) every single time you step away from your workstation, even for 30 seconds.',
-          'Never plug unknown or "found" USB flash drives into a corporate laptop — BadUSB devices execute malware the instant they connect.',
-          'Sticky-note passwords under keyboards and confidential printouts left face-up violate ISO 27001 physical security controls.'
-        ]
-      }
-    ];
-
-    // Game 1 Data: 4 Emails
-    const PHISH_EMAILS = [
-      {
-        id: 'e1',
-        fromName: 'Nabil Mansour (CEO)',
-        fromEmail: 'n.mansour@nm-corp-urgent.com',
-        subject: 'CONFIDENTIAL: Immediate Vendor Wire Transfer',
-        time: '10:14 AM',
-        body: 'Hi, I am currently in a board meeting and cannot take calls. Please process a $14,500 wire transfer to our new logistics partner before 12:00 PM today. Reply once initiated so I can send the IBAN.',
-        linkText: 'No external links (Direct Reply Trap)',
-        linkUrl: 'mailto:n.mansour@nm-corp-urgent.com',
-        isPhish: true,
-        explanation: 'Classic CEO Fraud (BEC)! The domain "@nm-corp-urgent.com" is spoofed and uses artificial urgency to bypass financial approval.'
-      },
-      {
-        id: 'e2',
-        fromName: 'N&M People & HR',
-        fromEmail: 'hr@nmtrainingcamp.com',
-        subject: 'Updated Annual Holiday & Leave Schedule',
-        time: '09:30 AM',
-        body: 'Hello Team, please find the approved holiday calendar for the upcoming quarter posted on our internal HR portal. No action or login is required from your side.',
-        linkText: 'View Internal Calendar PDF',
-        linkUrl: 'https://intranet.nmtrainingcamp.com/hr/calendar-2026',
-        isPhish: false,
-        explanation: 'Legitimate internal communication! Sent from the official "@nmtrainingcamp.com" domain with an HTTPS intranet link and no credential request.'
-      },
-      {
-        id: 'e3',
-        fromName: 'IT Helpdesk Security',
-        fromEmail: 'admin@nm-helpdesk-verify.net',
-        subject: 'ACTION REQUIRED: Your Microsoft 365 Password Expires in 2 Hours',
-        time: '08:52 AM',
-        body: 'Your corporate email session is about to expire. Click the secure verification portal below immediately to keep your current password and avoid account suspension.',
-        linkText: 'Verify Corporate Credentials Now',
-        linkUrl: 'http://nm-helpdesk-verify.net/auth/login.php',
-        isPhish: true,
-        explanation: 'Credential Harvesting Phish! Notice the unencrypted "http://" link pointing to a fake ".net" lookalike domain.'
-      },
-      {
-        id: 'e4',
-        fromName: 'Accounts Payable',
-        fromEmail: 'billing@supplier-invoices-doc.co',
-        subject: 'Overdue Invoice #INV-88412 — Enable Macros to View',
-        time: 'Yesterday',
-        body: 'Attached is your overdue Q4 statement. For security encryption, click "Enable Content / Enable Macros" inside the document banner to view line items.',
-        linkText: 'Invoice_88412_Protected.docm',
-        linkUrl: 'attachment://Invoice_88412_Protected.docm',
-        isPhish: true,
-        explanation: 'Malware Dropper! Legitimate invoices never come as ".docm" macro-enabled files asking you to click "Enable Content".'
-      }
-    ];
-
-    // Game 3 Data: 3 Social Engineering Chat Scenarios
-    const CHAT_SCENARIOS = [
-      {
-        sender: 'Rami_IT_Support (External)',
-        role: 'Claims to be Senior IT Engineer',
-        avatar: '🎧',
-        message: 'Hey! We are upgrading N&M VPN certificates right now. I just triggered an SMS 6-digit verification code to your phone—can you paste it here real quick so your account doesn’t get locked?',
-        options: [
-          {
-            text: 'Sure, it’s 492810. Thanks for the heads up!',
-            correct: false,
-            points: 10,
-            feedback: 'Trap triggered! Sharing an MFA/SMS code lets the attacker bypass your password and hijack your account.'
-          },
-          {
-            text: 'I cannot share MFA codes. I will verify this request directly through the official IT Helpdesk ticket portal.',
-            correct: true,
-            points: 34,
-            feedback: 'Spot on! Legitimate IT staff never need your 6-digit MFA code. Verifying out-of-band stops pretexting cold.'
-          },
-          {
-            text: 'Send me your employee ID badge photo first, then I’ll send the code.',
-            correct: false,
-            points: 15,
-            feedback: 'Still risky! Attackers easily fake badge photos—you must never share MFA codes with anyone under any circumstance.'
-          }
-        ]
-      },
-      {
-        sender: 'Lobby_Visitor_Alert',
-        role: 'Person carrying two heavy coffee trays at server room door',
-        avatar: '☕',
-        message: 'Hey, my hands are totally full with coffees for the finance meeting and my badge is in my pocket—can you hold the secure door open for me?',
-        options: [
-          {
-            text: 'Of course! Hold the door open so they don’t spill the drinks.',
-            correct: false,
-            points: 10,
-            feedback: 'Tailgating breach! Attackers routinely use props like coffee trays or boxes to exploit politeness and bypass badge readers.'
-          },
-          {
-            text: 'Offer to hold their coffee tray while they scan their own badge, or escort them to Reception.',
-            correct: true,
-            points: 33,
-            feedback: 'Textbook physical security! Polite, helpful, and enforces 100% badge verification.'
-          },
-          {
-            text: 'Give them your guest PIN code so they can enter whenever they need.',
-            correct: false,
-            points: 5,
-            feedback: 'Critical violation! Sharing access PINs eliminates audit trails and grants unauthorized physical access.'
-          }
-        ]
-      },
-      {
-        sender: 'GlobalAudit_Partner',
-        role: 'Unverified External Email / Chat',
-        avatar: '📂',
-        message: 'Good afternoon, we are conducting an external compliance review for N&M Corp. Please export and send over the full employee email & phone directory in Excel format by EOD.',
-        options: [
-          {
-            text: 'Attach the full staff Excel directory right away to avoid delaying the audit.',
-            correct: false,
-            points: 10,
-            feedback: 'Data leak! Employee directories give attackers a complete target list for spear-phishing and vishing campaigns.'
-          },
-          {
-            text: 'Send only the Finance team’s emails since audits mostly involve accounting.',
-            correct: false,
-            points: 15,
-            feedback: 'Still unauthorized! Never release internal employee PII to unverified external contacts.'
-          },
-          {
-            text: 'Decline the direct transfer and escalate the request to Legal & Information Security for formal verification.',
-            correct: true,
-            points: 33,
-            feedback: 'Excellent defense! All external audit requests must go through official Data Governance and InfoSec approval.'
-          }
-        ]
-      }
-    ];
-
-    // Game 4 Data: 6 Workstation Zones (4 Hazards, 2 Safe)
-    const DESK_ZONES = [
-      {
-        id: 'z1',
-        icon: '🖥️',
-        title: 'Main Monitor Screen',
-        detail: 'Workstation unattended for 10 mins; ERP Payroll dashboard is open and unlocked.',
-        isHazard: true,
-        riskReason: 'Unlocked unattended workstation allows anyone walking by to view or alter sensitive payroll records.'
-      },
-      {
-        id: 'z2',
-        icon: '🟨',
-        title: 'Keyboard & Yellow Sticky Note',
-        detail: 'Yellow Post-it taped to monitor bezel reading: "WiFi & CRM Pass: NM_Admin2026!"',
-        isHazard: true,
-        riskReason: 'Writing passwords on sticky notes defeats authentication controls and violates Clean Desk policy.'
-      },
-      {
-        id: 'z3',
-        icon: '🔒',
-        title: 'Laptop Privacy Filter & Lock Cable',
-        detail: '3M polarized privacy screen filter attached + Kensington steel cable locked to desk.',
-        isHazard: false,
-        riskReason: 'Safe Practice! Privacy filters prevent shoulder-surfing and lock cables prevent hardware theft.'
-      },
-      {
-        id: 'z4',
-        icon: '🔌',
-        title: 'Side USB-C / USB-A Port',
-        detail: 'Unlabeled black USB flash drive labeled "Q4 Bonus List" found in parking lot and plugged in.',
-        isHazard: true,
-        riskReason: 'Classic USB Drop Attack! Unknown USB drives often contain BadUSB keystroke injectors or ransomware.'
-      },
-      {
-        id: 'z5',
-        icon: '📄',
-        title: 'Printed Client Contracts',
-        detail: '3-page signed NDA & bank routing form left face-up next to shared office printer.',
-        isHazard: true,
-        riskReason: 'Confidential paper documents left exposed violate data classification and GDPR/ISO 27001 controls.'
-      },
-      {
-        id: 'z6',
-        icon: '📱',
-        title: 'Company Mobile Phone',
-        detail: 'MDM-enrolled smartphone locked with biometric FaceID and auto-lock set to 30 seconds.',
-        isHazard: false,
-        riskReason: 'Safe Practice! Mobile Device Management (MDM) with biometrics and short auto-lock protects corporate data.'
-      }
-    ];
-
-    // ---------------------------------------------------------
-    // 3. STATE MANAGEMENT (LOCAL + FIRESTORE REAL-TIME)
-    // ---------------------------------------------------------
-    const STORAGE_KEY = 'nm_camp_player_session_v1';
-
-    let sessionEpoch = 1;
-    let allPlayers = [];
+  <script>
+    // =========================================================================
+    // STATE & PERSISTENCE (Client-Side Foolproof Storage)
+    // =========================================================================
+    const STORAGE_KEY = 'nm_training_camp_v2';
+    const ADMIN_PIN = '4010';
     let timerInterval = null;
 
-    let localPlayer = {
-      id: null,
-      name: '',
-      department: 'Finance',
-      completedModules: {}, // e.g., { mod1: 100, mod2: 85 }
-      totalScore: 0,
-      modulesCompleted: 0,
-      phishingMistakes: 0,
-      startedAt: null,
-      finishedAt: null,
-      completionTimeSeconds: null,
-      epoch: 1
-    };
-
-    // ---------------------------------------------------------
-    // 4. DOM ELEMENT REFERENCES
-    // ---------------------------------------------------------
-    const views = {
-      onboarding: document.getElementById('viewOnboarding'),
-      hub: document.getElementById('viewHub'),
-      game: document.getElementById('viewGame'),
-      leaderboard: document.getElementById('viewLeaderboard'),
-      admin: document.getElementById('viewAdmin')
-    };
-
-    function showView(viewName) {
-      Object.entries(views).forEach(([key, el]) => {
-        if (key === viewName) el.classList.remove('hidden');
-        else el.classList.add('hidden');
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const colors = {
-        info: 'bg-slate-800 border-slate-700 text-white',
-        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
-        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200'
-      };
-      toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium text-center transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    function formatSeconds(sec) {
-      if (sec === null || sec === undefined || isNaN(sec)) return '00:00';
-      const s = Math.max(0, Math.floor(sec));
-      const mins = String(Math.floor(s / 60)).padStart(2, '0');
-      const rem = String(s % 60).padStart(2, '0');
-      return `${mins}:${rem}`;
-    }
-
-    function computeRankBadge(score, completed) {
-      if (completed === 4 && score >= 340) return '🛡️ Cyber Guardian (Elite)';
-      if (completed === 4 && score >= 260) return '⚡ Cyber Defender';
-      if (score >= 160) return '🔍 Security Scout';
-      return '⚠️ High Risk Recruit';
-    }
-
-    // ---------------------------------------------------------
-    // 5. PERSISTENCE HELPERS (LOCALSTORAGE + FIRESTORE)
-    // ---------------------------------------------------------
-    function saveLocalSession() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(localPlayer));
-      } catch (e) {
-        console.warn('localStorage save warning:', e);
+    const MISSIONS = [
+      {
+        id: 'phish',
+        number: '01',
+        title: 'Phish Hunter',
+        subtitle: 'Interactive Inbox Triage',
+        badge: 'Email Security',
+        color: 'emerald',
+        icon: '🎣',
+        briefingTitle: 'Intel Briefing: Spotting Corporate Phishing',
+        briefingPoints: [
+          'Always inspect the actual sender domain—attackers use lookalike typosquatting (e.g., paypa1-security.com or support@nm-corp-hr.net).',
+          'Artificial urgency ("Account suspended in 2 hours" or "Confidential CEO Wire Transfer") is designed to bypass critical thinking.',
+          'Never trust display names alone; verify out-of-band before approving invoices or credential resets.'
+        ]
+      },
+      {
+        id: 'password',
+        number: '02',
+        title: 'Password Forge & MFA Lab',
+        subtitle: 'Entropy & Push-Fatigue Defense',
+        badge: 'Access Control',
+        color: 'cyan',
+        icon: '🛡️',
+        briefingTitle: 'Intel Briefing: Cryptographic Strength & MFA Defense',
+        briefingPoints: [
+          'Length beats complexity alone: 14+ character passphrases resist GPU brute-force attacks exponentially longer than short 8-character passwords.',
+          'Never include company names (e.g., "NM") or predictable year patterns ("2026") that appear in targeted dictionary attacks.',
+          'If your phone receives unexpected MFA approval prompts you did not trigger, DENY immediately and report—this is an MFA Fatigue attack.'
+        ]
+      },
+      {
+        id: 'social',
+        number: '03',
+        title: 'Social Engineering Chat',
+        subtitle: 'Live Pretexting & Tailgating Simulator',
+        badge: 'Human Firewall',
+        color: 'violet',
+        icon: '🕵️',
+        briefingTitle: 'Intel Briefing: Neutralizing Pretexting & Social Engineering',
+        briefingPoints: [
+          'IT Support and Security teams will NEVER ask for your password or 6-digit MFA token over Slack, Teams, or phone.',
+          'Physical security matters: never let unbadged visitors "tailgate" behind you through secure office doors—escort them to Reception.',
+          'Always verify external "auditor" or "vendor" requests through official ticketing channels before sharing internal files.'
+        ]
+      },
+      {
+        id: 'cleandesk',
+        number: '04',
+        title: 'Clean Desk & Endpoint Audit',
+        subtitle: 'Physical & Workstation Risk Hunt',
+        badge: 'Endpoint Hygiene',
+        color: 'amber',
+        icon: '🖥️',
+        briefingTitle: 'Intel Briefing: Clean Desk & Endpoint Security',
+        briefingPoints: [
+          'Lock your workstation (Win + L / Cmd + Ctrl + Q) every time you step away, even for 30 seconds.',
+          'Never plug unknown USB flash drives found in parking lots or lobbies into corporate machines—they often carry BadUSB HID payloads.',
+          'Keep passwords off sticky notes and store printed confidential payroll/client records in locked cabinets.'
+        ]
       }
-    }
+    ];
 
-    function loadLocalSession() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function clearLocalSession() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
       } catch (e) {}
-      localPlayer = {
-        id: null,
-        name: '',
-        department: 'Finance',
-        completedModules: {},
-        totalScore: 0,
-        modulesCompleted: 0,
-        phishingMistakes: 0,
-        startedAt: null,
-        finishedAt: null,
-        completionTimeSeconds: null,
-        epoch: sessionEpoch
+      return {
+        currentPlayerId: null,
+        players: {}
       };
     }
 
-    async function syncPlayerToCloud() {
-      saveLocalSession();
-      if (!useCloudSync || !db || !currentUser || !localPlayer.id) return;
+    let state = loadState();
+    let currentView = state.currentPlayerId && state.players[state.currentPlayerId] ? 'hub' : 'onboarding';
+    let activeMissionId = null;
+    let missionStep = 'briefing'; // 'briefing' | 'play' | 'summary'
+    let missionTemp = {};
+
+    function saveState() {
       try {
-        const playerRef = doc(db, ...PLAYERS_COL_PATH, localPlayer.id);
-        await setDoc(playerRef, {
-          ...localPlayer,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (err) {
-        console.error('Firestore sync error:', err);
-      }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateHeaderCounts();
     }
 
-    // ---------------------------------------------------------
-    // 6. INITIALIZE FIREBASE & REAL-TIME LISTENERS
-    // ---------------------------------------------------------
-    async function initApp() {
-      // Setup QR code URL immediately
-      const currentUrl = window.location.href;
-      document.getElementById('shareUrlInput').value = currentUrl;
-      document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(currentUrl)}`;
-
-      // Attempt Firebase Auth + Firestore setup
-      if (firebaseConfig) {
-        try {
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          currentUser = auth.currentUser;
-          useCloudSync = Boolean(currentUser);
-        } catch (err) {
-          console.warn('Running in local fallback mode:', err);
-          useCloudSync = false;
-        }
-      }
-
-      // Restore previous session if valid
-      const saved = loadLocalSession();
-      if (saved && saved.id && saved.name) {
-        localPlayer = saved;
-      }
-
-      if (useCloudSync && db && currentUser) {
-        // Listen to global sessionEpoch (for Admin Reset broadcast)
-        const metaRef = doc(db, ...META_DOC_PATH);
-        onSnapshot(metaRef, (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            const remoteEpoch = data.sessionEpoch || 1;
-            if (remoteEpoch > sessionEpoch) {
-              sessionEpoch = remoteEpoch;
-            }
-            // If current player belongs to an older reset epoch, kick cleanly to onboarding
-            if (localPlayer.id && (localPlayer.epoch || 1) < remoteEpoch) {
-              clearLocalSession();
-              localPlayer.epoch = remoteEpoch;
-              stopRaceTimer();
-              showView('onboarding');
-              showToast('Instructor started a brand-new class round!', 'warn');
-            }
-          }
-        }, (err) => console.error('Meta listener error:', err));
-
-        // Listen to all players for real-time leaderboard & admin analytics
-        const playersCol = collection(db, ...PLAYERS_COL_PATH);
-        onSnapshot(playersCol, (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ id: docSnap.id, ...docSnap.data() });
-          });
-          allPlayers = list;
-          updateAllLiveViews();
-        }, (err) => console.error('Players listener error:', err));
-      } else {
-        // Local-only fallback if Firebase config is absent
-        if (localPlayer.id) {
-          allPlayers = [localPlayer];
-        }
-        updateAllLiveViews();
-      }
-
-      // Route user to Hub if already registered in active epoch
-      if (localPlayer.id && localPlayer.name) {
-        startRaceTimer();
-        renderHub();
-        showView('hub');
-      } else {
-        showView('onboarding');
-      }
+    function getCurrentPlayer() {
+      if (!state.currentPlayerId) return null;
+      return state.players[state.currentPlayerId] || null;
     }
 
-    // ---------------------------------------------------------
-    // 7. RACE TIMER LOOP
-    // ---------------------------------------------------------
-    function startRaceTimer() {
+    function formatDuration(ms) {
+      const totalSec = Math.max(1, Math.floor(ms / 1000));
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function getRankedPlayers() {
+      const list = Object.values(state.players);
+      return list.sort((a, b) => {
+        const aDone = Object.keys(a.completed || {}).length;
+        const bDone = Object.keys(b.completed || {}).length;
+        // 1) First to finish all 4 wins / highest modules completed
+        if (bDone !== aDone) return bDone - aDone;
+        // 2) Higher total score
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        // 3) Fastest completion time
+        return (a.elapsedMs || 99999999) - (b.elapsedMs || 99999999);
+      });
+    }
+
+    function updateHeaderCounts() {
+      const badge = document.getElementById('nav-player-count');
+      if (badge) badge.textContent = Object.keys(state.players).length;
+    }
+
+    function startLiveClock() {
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
-        if (!localPlayer.startedAt) return;
-        const elapsed = localPlayer.finishedAt
-          ? localPlayer.completionTimeSeconds
-          : Math.floor((Date.now() - localPlayer.startedAt) / 1000);
-        const formatted = formatSeconds(elapsed);
-        const hubTimer = document.getElementById('hubTimerText');
-        const gameTimer = document.getElementById('gameTimerText');
-        if (hubTimer) hubTimer.textContent = formatted;
-        if (gameTimer) gameTimer.textContent = formatted;
+        const p = getCurrentPlayer();
+        if (!p) return;
+        const doneCount = Object.keys(p.completed || {}).length;
+        if (doneCount < 4) {
+          p.elapsedMs = Date.now() - p.startedAt;
+          const el = document.getElementById('live-timer-display');
+          if (el) el.textContent = formatDuration(p.elapsedMs);
+        }
       }, 1000);
     }
 
-    function stopRaceTimer() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = null;
+    // =========================================================================
+    // NAVIGATION & MODALS
+    // =========================================================================
+    function navigateTo(view, missionId = null) {
+      const player = getCurrentPlayer();
+      if ((view === 'hub' || view === 'mission') && !player) {
+        currentView = 'onboarding';
+      } else {
+        currentView = view;
+      }
+      if (missionId) {
+        activeMissionId = missionId;
+        missionStep = 'briefing';
+        missionTemp = {};
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ---------------------------------------------------------
-    // 8. ONBOARDING HANDLER (WITH DUPLICATE NAME PROTECTION)
-    // ---------------------------------------------------------
-    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+    function openQrModal() {
+      const modal = document.getElementById('qr-modal');
+      const box = document.getElementById('qrcode-box');
+      const urlDisplay = document.getElementById('qr-url-display');
+      const liveUrl = window.location.href.split('#')[0].split('?')[0];
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: liveUrl,
+        width: 200,
+        height: 200,
+        colorDark: '#070d14',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      urlDisplay.textContent = liveUrl;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openAdminGate() {
+      if (currentView === 'admin') return;
+      const modal = document.getElementById('pin-modal');
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminPin() {
+      const val = document.getElementById('admin-pin-input').value.trim();
+      if (val === ADMIN_PIN) {
+        closePinModal();
+        currentView = 'admin';
+        render();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // ONBOARDING / REGISTRATION
+    // =========================================================================
+    function handleJoinCamp(e) {
       e.preventDefault();
-      const rawName = document.getElementById('playerNameInput').value.trim();
-      const dept = document.getElementById('playerDeptInput').value;
-      if (!rawName) return;
+      const nameInput = document.getElementById('trainee-name');
+      const deptInput = document.getElementById('trainee-dept');
+      const name = nameInput.value.trim();
+      const dept = deptInput.value;
+      if (!name) return;
 
-      const btn = document.getElementById('joinSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Initializing Terminal...';
-
-      // Duplicate name protection: append short tag if name already taken in current round
-      let finalName = rawName;
-      const nameExists = allPlayers.some(
-        (p) => p.name && p.name.toLowerCase() === rawName.toLowerCase() && p.id !== localPlayer.id
-      );
-      if (nameExists) {
-        const suffix = Math.floor(10 + Math.random() * 89);
-        finalName = `${rawName} #${suffix}`;
-      }
-
-      const playerId = 'plr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-      localPlayer = {
-        id: playerId,
-        name: finalName,
+      const id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.players[id] = {
+        id,
+        name,
         department: dept,
-        completedModules: {},
-        totalScore: 0,
-        modulesCompleted: 0,
-        phishingMistakes: 0,
         startedAt: Date.now(),
-        finishedAt: null,
-        completionTimeSeconds: null,
-        epoch: sessionEpoch
+        elapsedMs: 0,
+        totalScore: 0,
+        phishTrapsHit: 0,
+        completed: {}
       };
+      state.currentPlayerId = id;
+      saveState();
+      startLiveClock();
+      navigateTo('hub');
+    }
 
-      if (!useCloudSync) {
-        allPlayers = [localPlayer];
-      }
-
-      await syncPlayerToCloud();
-      btn.disabled = false;
-      btn.textContent = '🚀 Start 4-Mission Challenge';
-
-      startRaceTimer();
-      renderHub();
-      showView('hub');
-      showToast(`Welcome, ${finalName}! Select your first mission.`, 'success');
-    });
-
-    // ---------------------------------------------------------
-    // 9. MISSION HUB RENDERING
-    // ---------------------------------------------------------
-    function renderHub() {
-      document.getElementById('hubPlayerName').textContent = localPlayer.name;
-      document.getElementById('hubPlayerDept').textContent = localPlayer.department;
-      document.getElementById('hubAvatar').textContent = localPlayer.name.charAt(0).toUpperCase();
-      document.getElementById('hubProgressText').textContent = `${localPlayer.modulesCompleted} / 4`;
-      document.getElementById('hubScoreText').textContent = localPlayer.totalScore;
-      document.getElementById('hubRankBadge').textContent = computeRankBadge(localPlayer.totalScore, localPlayer.modulesCompleted);
-
-      const pct = (localPlayer.modulesCompleted / 4) * 100;
-      document.getElementById('hubProgressBar').style.width = `${pct}%`;
-
-      const doneBanner = document.getElementById('hubAllDoneBanner');
-      if (localPlayer.modulesCompleted >= 4) {
-        doneBanner.classList.remove('hidden');
-      } else {
-        doneBanner.classList.add('hidden');
-      }
-
-      const grid = document.getElementById('modulesGrid');
-      grid.innerHTML = '';
-
-      MODULES_META.forEach((mod) => {
-        const earnedScore = localPlayer.completedModules[mod.id];
-        const isDone = earnedScore !== undefined;
-
-        const card = document.createElement('div');
-        card.className = isDone
-          ? 'rounded-3xl p-5 bg-emerald-950/25 border border-emerald-500/40 flex flex-col justify-between gap-4 opacity-95'
-          : 'glass-card rounded-3xl p-5 border border-slate-800 hover:border-emerald-400/60 transition flex flex-col justify-between gap-4 cursor-pointer active:scale-[0.99]';
-
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono text-cyan-300">
-                MISSION ${mod.number} • ${mod.tag}
-              </span>
-              ${
-                isDone
-                  ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ COMPLETED (${earnedScore} pts)</span>`
-                  : `<span class="text-xs font-mono text-slate-400">100 PTS</span>`
-              }
+    function renderOnboarding() {
+      return `
+        <div class="max-w-lg mx-auto">
+          <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border-emerald-500/30">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+              Enterprise Cyber Awareness Sprint
             </div>
-            <div class="flex items-center gap-3 mt-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl shrink-0">
-                ${mod.icon}
-              </div>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-2">
+              Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-300">N&amp;M Training Camp</span>
+            </h1>
+            <p class="text-sm text-slate-300 leading-relaxed mb-6">
+              Complete all <strong>4 interactive security missions</strong> as accurately and quickly as possible to earn your Cyber Readiness clearance. First trainee to finish 4/4 tops the leaderboard!
+            </p>
+
+            <form onsubmit="handleJoinCamp(event)" class="space-y-4">
               <div>
-                <h4 class="font-extrabold text-white text-base leading-snug">${mod.title}</h4>
-                <p class="text-xs text-slate-400 mt-0.5">${mod.subtitle}</p>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Your Full Name or Nickname</label>
+                <input id="trainee-name" type="text" required maxlength="28" placeholder="e.g., Karim Haddad"
+                  class="w-full rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 px-4 py-3 text-white placeholder-slate-500 text-sm outline-none transition" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Assigned Corporate Department</label>
+                <select id="trainee-dept"
+                  class="w-full rounded-xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 px-4 py-3 text-white text-sm outline-none transition">
+                  <option value="IT">IT &amp; Engineering</option>
+                  <option value="Finance">Finance &amp; Accounting</option>
+                  <option value="HR">Human Resources</option>
+                  <option value="Operations">Operations &amp; Logistics</option>
+                  <option value="Sales">Sales &amp; Client Relations</option>
+                </select>
+              </div>
+
+              <button type="submit"
+                class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm tracking-wide shadow-lg shadow-emerald-500/20 transition transform active:scale-[0.99]">
+                Enter Training Camp →
+              </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-800 grid grid-cols-4 gap-2 text-center">
+              <div class="bg-slate-900/70 rounded-xl p-2">
+                <div class="text-lg">🎣</div>
+                <div class="text-[10px] font-bold text-slate-400 mt-0.5">Phishing</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2">
+                <div class="text-lg">🛡️</div>
+                <div class="text-[10px] font-bold text-slate-400 mt-0.5">Passwords</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2">
+                <div class="text-lg">🕵️</div>
+                <div class="text-[10px] font-bold text-slate-400 mt-0.5">Pretexting</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2">
+                <div class="text-lg">🖥️</div>
+                <div class="text-[10px] font-bold text-slate-400 mt-0.5">Clean Desk</div>
               </div>
             </div>
           </div>
-
-          <button
-            class="w-full py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition ${
-              isDone
-                ? 'bg-slate-800/80 text-emerald-400 cursor-default'
-                : 'bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 shadow-md'
-            }"
-            ${isDone ? 'disabled' : ''}
-          >
-            ${isDone ? 'Mission Locked & Recorded' : 'Launch Mission →'}
-          </button>
-        `;
-
-        if (!isDone) {
-          card.addEventListener('click', () => openModuleWithBriefing(mod.id));
-        }
-
-        grid.appendChild(card);
-      });
+        </div>
+      `;
     }
 
-    // ---------------------------------------------------------
-    // 10. MODULE LAUNCHER (INTEL BRIEFING -> INTERACTIVE GAME)
-    // ---------------------------------------------------------
-    function openModuleWithBriefing(modId) {
-      if (localPlayer.completedModules[modId] !== undefined) {
-        showToast('You already completed this mission!', 'info');
-        return;
-      }
+    // =========================================================================
+    // MISSION HUB (4/4 SELECTION)
+    // =========================================================================
+    function renderHub() {
+      const p = getCurrentPlayer();
+      const completedKeys = Object.keys(p.completed || {});
+      const doneCount = completedKeys.length;
+      const allDone = doneCount === 4;
 
-      const mod = MODULES_META.find((m) => m.id === modId);
-      const stage = document.getElementById('gameStage');
-      showView('game');
-
-      stage.innerHTML = `
-        <div class="space-y-5">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-2xl">
-              ${mod.icon}
-            </div>
+      const cardsHtml = MISSIONS.map(m => {
+        const result = p.completed[m.id];
+        const isDone = Boolean(result);
+        return `
+          <div onclick="navigateTo('mission', '${m.id}')"
+            class="mission-card cursor-pointer glass-card rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden ${isDone ? 'border-emerald-500/50 bg-emerald-950/15' : ''}">
             <div>
-              <div class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Pre-Mission Training Module</div>
-              <h3 class="text-xl font-extrabold text-white">${mod.briefingTitle}</h3>
-            </div>
-          </div>
-
-          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-3">
-            <div class="text-xs font-mono uppercase text-slate-400">Key Defense Rules (Read Carefully):</div>
-            <ul class="space-y-2.5 text-sm text-slate-200">
-              ${mod.briefingBullets
-                .map(
-                  (b) => `
-                <li class="flex items-start gap-2.5">
-                  <span class="text-emerald-400 font-bold mt-0.5">▸</span>
-                  <span>${b}</span>
-                </li>`
-                )
-                .join('')}
-            </ul>
-          </div>
-
-          <button id="startActualGameBtn" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg transition">
-            ⚡ I'm Ready — Start Interactive Challenge
-          </button>
-        </div>
-      `;
-
-      document.getElementById('startActualGameBtn').addEventListener('click', () => {
-        if (modId === 'mod1') launchPhishHunter();
-        else if (modId === 'mod2') launchPasswordForge();
-        else if (modId === 'mod3') launchSocialChatSim();
-        else if (modId === 'mod4') launchDeskAudit();
-      });
-    }
-
-    async function completeModule(modId, earnedScore, extraPhishMistakes = 0) {
-      if (localPlayer.completedModules[modId] !== undefined) return;
-
-      const clampedScore = Math.max(0, Math.min(100, Math.round(earnedScore)));
-      localPlayer.completedModules[modId] = clampedScore;
-      localPlayer.modulesCompleted = Object.keys(localPlayer.completedModules).length;
-      localPlayer.totalScore = Object.values(localPlayer.completedModules).reduce((a, b) => a + b, 0);
-      localPlayer.phishingMistakes = (localPlayer.phishingMistakes || 0) + extraPhishMistakes;
-
-      if (localPlayer.modulesCompleted >= 4 && !localPlayer.finishedAt) {
-        localPlayer.finishedAt = Date.now();
-        localPlayer.completionTimeSeconds = Math.max(1, Math.floor((localPlayer.finishedAt - localPlayer.startedAt) / 1000));
-      }
-
-      if (!useCloudSync) {
-        allPlayers = [localPlayer];
-      }
-
-      await syncPlayerToCloud();
-      updateAllLiveViews();
-
-      if (localPlayer.modulesCompleted >= 4) {
-        showToast(`🏆 All 4 Missions Complete! Total Score: ${localPlayer.totalScore}`, 'success');
-        renderLeaderboard();
-        showView('leaderboard');
-      } else {
-        showToast(`Mission Complete! +${clampedScore} PTS earned.`, 'success');
-        renderHub();
-        showView('hub');
-      }
-    }
-
-    // ---------------------------------------------------------
-    // GAME 1: PHISH HUNTER (INTERACTIVE INBOX TRIAGE)
-    // ---------------------------------------------------------
-    function launchPhishHunter() {
-      let idx = 0;
-      let score = 0;
-      let phishMistakes = 0;
-      const stage = document.getElementById('gameStage');
-
-      function renderEmail() {
-        const email = PHISH_EMAILS[idx];
-        stage.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono text-emerald-400">EMAIL ${idx + 1} OF ${PHISH_EMAILS.length}</span>
-              <span class="text-xs font-mono text-slate-400">Current Score: <strong class="text-white">${score}</strong></span>
-            </div>
-
-            <!-- Simulated Email Client Card -->
-            <div class="rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden">
-              <div class="p-4 bg-slate-800/80 border-b border-slate-700 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="font-bold text-white text-sm">${email.fromName}</div>
-                  <div class="text-[11px] font-mono text-slate-400">${email.time}</div>
-                </div>
-                <div class="text-xs font-mono text-amber-300 bg-slate-950/60 px-2.5 py-1 rounded-lg inline-block">
-                  &lt;${email.fromEmail}&gt;
-                </div>
-                <div class="text-sm font-semibold text-slate-200 pt-1">
-                  Subject: ${email.subject}
-                </div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+                  Mission ${m.number} • ${m.badge}
+                </span>
+                ${isDone
+                  ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">✓ ${result.score}/100 PTS</span>`
+                  : `<span class="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-xs font-bold">Play →</span>`
+                }
               </div>
 
-              <div class="p-4 space-y-3">
-                <p class="text-sm text-slate-300 leading-relaxed">${email.body}</p>
-                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <div class="text-[10px] font-mono uppercase text-slate-500">Link / Attachment Destination Preview:</div>
-                  <div class="text-xs font-mono text-cyan-400 break-all mt-0.5">${email.linkUrl}</div>
+              <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-2xl shrink-0">
+                  ${m.icon}
+                </div>
+                <div>
+                  <h3 class="text-lg font-extrabold text-white leading-snug">${m.title}</h3>
+                  <p class="text-xs text-slate-400 mt-0.5">${m.subtitle}</p>
                 </div>
               </div>
             </div>
 
-            <!-- Feedback Box (Hidden until choice) -->
-            <div id="emailFeedback" class="hidden p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed"></div>
-
-            <!-- Action Buttons -->
-            <div id="emailActions" class="grid grid-cols-2 gap-3 pt-1">
-              <button id="btnReportPhish" class="py-3.5 px-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-rose-200 font-extrabold text-xs sm:text-sm transition active:scale-95">
-                🚨 Report Phishing
-              </button>
-              <button id="btnMarkSafe" class="py-3.5 px-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-emerald-200 font-extrabold text-xs sm:text-sm transition active:scale-95">
-                ✅ Mark Safe
-              </button>
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span class="text-slate-400">${isDone ? 'Completed — Tap to replay for higher score' : '100 Points Available'}</span>
+              <span class="font-bold ${isDone ? 'text-emerald-400' : 'text-cyan-400'}">${isDone ? 'Replay' : 'Launch'}</span>
             </div>
-
-            <button id="btnNextEmail" class="hidden w-full py-3.5 rounded-2xl bg-white text-slate-950 font-extrabold text-sm transition">
-              ${idx < PHISH_EMAILS.length - 1 ? 'Next Email →' : 'Finish Phish Hunter →'}
-            </button>
           </div>
         `;
+      }).join('');
 
-        const handleDecision = (userSaysPhish) => {
-          const isCorrect = userSaysPhish === email.isPhish;
-          if (isCorrect) {
-            score += 25;
-          } else if (email.isPhish && !userSaysPhish) {
-            phishMistakes += 1;
-          }
-
-          document.getElementById('emailActions').classList.add('hidden');
-          const fb = document.getElementById('emailFeedback');
-          fb.classList.remove('hidden');
-          fb.className = isCorrect
-            ? 'p-4 rounded-2xl border bg-emerald-950/60 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm'
-            : 'p-4 rounded-2xl border bg-rose-950/60 border-rose-500/50 text-rose-200 text-xs sm:text-sm';
-          fb.innerHTML = `<strong>${isCorrect ? '✅ Correct (+25 pts)!' : '❌ Missed!'}</strong> ${email.explanation}`;
-
-          const nextBtn = document.getElementById('btnNextEmail');
-          nextBtn.classList.remove('hidden');
-          nextBtn.addEventListener('click', () => {
-            idx++;
-            if (idx < PHISH_EMAILS.length) renderEmail();
-            else completeModule('mod1', score, phishMistakes);
-          });
-        };
-
-        document.getElementById('btnReportPhish').addEventListener('click', () => handleDecision(true));
-        document.getElementById('btnMarkSafe').addEventListener('click', () => handleDecision(false));
-      }
-
-      renderEmail();
-    }
-
-    // ---------------------------------------------------------
-    // GAME 2: PASSWORD FORGE (LIVE ENTROPY + MFA CHECK)
-    // ---------------------------------------------------------
-    function launchPasswordForge() {
-      const stage = document.getElementById('gameStage');
-      let step1Score = 0;
-
-      stage.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-cyan-400">STEP 1 OF 2 • LIVE ENTROPY LAB</span>
-            <span class="text-xs font-mono text-slate-400">60 PTS</span>
-          </div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-white">Forge an Uncrackable Enterprise Passphrase</h3>
-          <p class="text-xs text-slate-400">Type a test passphrase below that passes all 5 N&amp;M security policy rules (do not use your real personal password).</p>
-
-          <div>
-            <input
-              type="text"
-              id="forgeInput"
-              autocomplete="off"
-              placeholder="e.g., Cedar!Mountain#Coffee92"
-              class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 font-mono text-white text-base focus:outline-none focus:border-cyan-400"
-            />
-          </div>
-
-          <!-- Strength & Crack Time Readout -->
-          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400">Estimated Brute-Force Crack Time:</span>
-              <span id="crackTimeLabel" class="font-mono font-bold text-rose-400">Instant (0 sec)</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="strengthBar" class="h-full bg-rose-500 transition-all duration-300" style="width: 5%"></div>
-            </div>
-          </div>
-
-          <!-- 5 Policy Rules Checklist -->
-          <ul id="policyList" class="space-y-2 text-xs">
-            <li id="ruleLen" class="flex items-center gap-2 text-slate-400"><span>○</span> At least 14 characters long</li>
-            <li id="ruleCase" class="flex items-center gap-2 text-slate-400"><span>○</span> Mix of UPPERCASE and lowercase letters</li>
-            <li id="ruleSym" class="flex items-center gap-2 text-slate-400"><span>○</span> Includes at least 1 number AND 1 special symbol (!@#$%^&*)</li>
-            <li id="ruleBanned" class="flex items-center gap-2 text-slate-400"><span>○</span> Free of banned patterns (password, 1234, admin, nmcorp, lebanon, qwerty)</li>
-            <li id="ruleRepeat" class="flex items-center gap-2 text-slate-400"><span>○</span> High character variety (at least 10 unique characters)</li>
-          </ul>
-
-          <button id="forgeSubmitBtn" disabled class="w-full py-3.5 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-sm transition cursor-not-allowed">
-            Satisfy All 5 Rules to Lock Passphrase
-          </button>
-        </div>
-      `;
-
-      const input = document.getElementById('forgeInput');
-      const submitBtn = document.getElementById('forgeSubmitBtn');
-      const bannedWords = ['password', '1234', 'admin', 'nmcorp', 'lebanon', 'qwerty', 'welcome'];
-
-      input.addEventListener('input', () => {
-        const val = input.value;
-        const lower = val.toLowerCase();
-
-        const rLen = val.length >= 14;
-        const rCase = /[A-Z]/.test(val) && /[a-z]/.test(val);
-        const rSym = /[0-9]/.test(val) && /[^A-Za-z0-9]/.test(val);
-        const rBanned = val.length > 0 && !bannedWords.some((w) => lower.includes(w));
-        const rRepeat = new Set(val.split('')).size >= 10;
-
-        const updateRule = (id, ok, label) => {
-          const el = document.getElementById(id);
-          el.className = ok ? 'flex items-center gap-2 text-emerald-400 font-medium' : 'flex items-center gap-2 text-slate-400';
-          el.innerHTML = `<span>${ok ? '✅' : '○'}</span> ${label}`;
-        };
-
-        updateRule('ruleLen', rLen, 'At least 14 characters long');
-        updateRule('ruleCase', rCase, 'Mix of UPPERCASE and lowercase letters');
-        updateRule('ruleSym', rSym, 'Includes at least 1 number AND 1 special symbol (!@#$%^&*)');
-        updateRule('ruleBanned', rBanned, 'Free of banned patterns (password, 1234, admin, nmcorp, lebanon, qwerty)');
-        updateRule('ruleRepeat', rRepeat, 'High character variety (at least 10 unique characters)');
-
-        const passedCount = [rLen, rCase, rSym, rBanned, rRepeat].filter(Boolean).length;
-        const bar = document.getElementById('strengthBar');
-        const crack = document.getElementById('crackTimeLabel');
-
-        if (val.length === 0) {
-          bar.style.width = '5%';
-          bar.className = 'h-full bg-rose-500 transition-all';
-          crack.textContent = 'Instant (0 sec)';
-          crack.className = 'font-mono font-bold text-rose-400';
-        } else if (passedCount <= 2) {
-          bar.style.width = '30%';
-          bar.className = 'h-full bg-rose-500 transition-all';
-          crack.textContent = '4 Minutes (Weak)';
-          crack.className = 'font-mono font-bold text-rose-400';
-        } else if (passedCount <= 4) {
-          bar.style.width = '68%';
-          bar.className = 'h-full bg-amber-400 transition-all';
-          crack.textContent = '3 Months (Moderate)';
-          crack.className = 'font-mono font-bold text-amber-300';
-        } else {
-          bar.style.width = '100%';
-          bar.className = 'h-full bg-emerald-400 transition-all';
-          crack.textContent = '480+ Years (Enterprise Grade)';
-          crack.className = 'font-mono font-bold text-emerald-400';
-        }
-
-        if (passedCount === 5) {
-          submitBtn.disabled = false;
-          submitBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-sm transition cursor-pointer shadow-lg';
-          submitBtn.textContent = '✅ Lock Strong Passphrase (+60 PTS) →';
-        } else {
-          submitBtn.disabled = true;
-          submitBtn.className = 'w-full py-3.5 rounded-2xl bg-slate-800 text-slate-500 font-extrabold text-sm transition cursor-not-allowed';
-          submitBtn.textContent = `Satisfy All 5 Rules (${passedCount}/5 Met)`;
-        }
-      });
-
-      submitBtn.addEventListener('click', () => {
-        step1Score = 60;
-        renderMfaChallenge();
-      });
-
-      function renderMfaChallenge() {
-        stage.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono text-cyan-400">STEP 2 OF 2 • MFA FATIGUE DEFENSE</span>
-              <span class="text-xs font-mono text-slate-400">40 PTS</span>
-            </div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-white">Unexpected Login Push Notification!</h3>
-            <div class="p-4 rounded-2xl bg-slate-900 border border-amber-500/40 space-y-2">
-              <div class="text-xs font-mono text-amber-300">📱 AUTHENTICATOR APP ALERT</div>
-              <p class="text-sm text-slate-200">
-                It is <strong>11:45 PM</strong> and you are watching a movie at home. Your phone buzzes with an Authenticator prompt:
-                <span class="block mt-1 font-mono text-xs text-cyan-300">"Approve sign-in to N&amp;M VPN from Bucharest, Romania?"</span>
+      return `
+        <div class="space-y-6">
+          <!-- PLAYER STATUS BANNER -->
+          <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-slate-700/80">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Active Trainee</div>
+              <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">
+                ${escapeHtml(p.name)} <span class="text-sm font-bold text-slate-400">(${escapeHtml(p.department)})</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-1">
+                Select any mission below. After completing a mission, return here to tackle the remaining ones.
               </p>
             </div>
 
-            <div id="mfaFeedback" class="hidden p-4 rounded-2xl border text-xs sm:text-sm"></div>
-
-            <div id="mfaOptions" class="space-y-2.5">
-              <button data-pts="10" data-ok="false" class="mfa-opt w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
-                A) Tap "Approve" just to make the annoying buzz stop.
-              </button>
-              <button data-pts="40" data-ok="true" class="mfa-opt w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
-                B) Tap "Deny / Report Fraud" immediately and reset your password.
-              </button>
-              <button data-pts="15" data-ok="false" class="mfa-opt w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
-                C) Ignore it and leave your password unchanged since MFA blocked them.
-              </button>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Progress</div>
+                <div class="text-lg font-black text-emerald-400">${doneCount}/4</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Score</div>
+                <div class="text-lg font-black text-cyan-300">${p.totalScore}</div>
+              </div>
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Timer</div>
+                <div id="live-timer-display" class="text-lg font-black font-mono-code text-amber-300">${formatDuration(p.elapsedMs || 0)}</div>
+              </div>
             </div>
-
-            <button id="mfaFinishBtn" class="hidden w-full py-3.5 rounded-2xl bg-white text-slate-950 font-extrabold text-sm">
-              Complete Password Forge →
-            </button>
           </div>
-        `;
 
-        document.querySelectorAll('.mfa-opt').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const pts = Number(btn.dataset.pts);
-            const ok = btn.dataset.ok === 'true';
-            document.getElementById('mfaOptions').classList.add('hidden');
-            const fb = document.getElementById('mfaFeedback');
-            fb.classList.remove('hidden');
-            fb.className = ok
-              ? 'p-4 rounded-2xl border bg-emerald-950/60 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm'
-              : 'p-4 rounded-2xl border bg-rose-950/60 border-rose-500/50 text-rose-200 text-xs sm:text-sm';
-            fb.innerHTML = ok
-              ? '✅ <strong>Exact right move (+40 pts)!</strong> An unexpected MFA prompt means an attacker already has your password—deny it and change your password immediately.'
-              : '❌ <strong>Risky response!</strong> Receiving an unrequested MFA prompt proves your password is compromised. Always tap Deny and rotate your password.';
+          ${allDone ? `
+            <div class="rounded-2xl p-5 bg-gradient-to-r from-amber-500/20 via-emerald-500/20 to-cyan-500/20 border border-amber-400/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-black uppercase tracking-widest text-amber-300">🎉 All 4 Missions Cleared!</div>
+                <h3 class="text-lg font-extrabold text-white mt-0.5">Final Score: ${p.totalScore}/400 PTS • Time: ${formatDuration(p.elapsedMs)}</h3>
+                <p class="text-xs text-slate-300 mt-0.5">View the leaderboard or share your official score card directly to WhatsApp.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                <button onclick="navigateTo('leaderboard')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
+                  🏆 View Rankings
+                </button>
+                <a href="${buildWhatsAppShareUrl(p)}" target="_blank" rel="noopener"
+                  class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs text-center transition">
+                  📲 Share Score Card
+                </a>
+              </div>
+            </div>
+          ` : ''}
 
-            const finishBtn = document.getElementById('mfaFinishBtn');
-            finishBtn.classList.remove('hidden');
-            finishBtn.addEventListener('click', () => {
-              completeModule('mod2', step1Score + pts, 0);
-            });
-          });
-        });
-      }
+          <!-- 4 MISSIONS GRID -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
     }
 
-    // ---------------------------------------------------------
-    // GAME 3: SOCIAL ENGINEERING CHAT SIMULATOR
-    // ---------------------------------------------------------
-    function launchSocialChatSim() {
-      let step = 0;
-      let totalPts = 0;
-      const stage = document.getElementById('gameStage');
+    // =========================================================================
+    // MISSION RUNNER (BRIEFING -> GAMEPLAY -> SUMMARY)
+    // =========================================================================
+    function renderMission() {
+      const m = MISSIONS.find(x => x.id === activeMissionId);
+      if (!m) return renderHub();
 
-      function renderChatStep() {
-        const sc = CHAT_SCENARIOS[step];
-        stage.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono text-amber-400">SCENARIO ${step + 1} OF ${CHAT_SCENARIOS.length}</span>
-              <span class="text-xs font-mono text-slate-400">Score: <strong class="text-white">${totalPts}</strong></span>
-            </div>
-
-            <!-- Simulated Slack/Teams Message Window -->
-            <div class="rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
-              <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-800">
-                <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-lg">
-                  ${sc.avatar}
-                </div>
+      if (missionStep === 'briefing') {
+        return `
+          <div class="max-w-2xl mx-auto">
+            <button onclick="navigateTo('hub')" class="text-xs font-bold text-slate-400 hover:text-white mb-4 inline-flex items-center gap-1">
+              ← Back to Mission Hub
+            </button>
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-cyan-500/30 shadow-2xl">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-2xl">${m.icon}</div>
                 <div>
-                  <div class="text-sm font-bold text-white">${sc.sender}</div>
-                  <div class="text-[11px] text-slate-400">${sc.role}</div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Mission ${m.number} • Pre-Mission Training</div>
+                  <h2 class="text-xl sm:text-2xl font-black text-white">${m.briefingTitle}</h2>
                 </div>
               </div>
 
-              <div class="p-3.5 rounded-2xl rounded-tl-none bg-slate-800 text-sm text-slate-100 leading-relaxed">
-                "${sc.message}"
+              <div class="space-y-3 my-6">
+                ${m.briefingPoints.map((pt, i) => `
+                  <div class="flex items-start gap-3 bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <p class="text-sm text-slate-200 leading-relaxed">${pt}</p>
+                  </div>
+                `).join('')}
+              </div>
+
+              <button onclick="startMissionPlay('${m.id}')"
+                class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm tracking-wide transition">
+                Start Mission ${m.number} (100 PTS) →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (missionStep === 'summary') {
+        const res = missionTemp.summary;
+        const p = getCurrentPlayer();
+        const doneCount = Object.keys(p.completed || {}).length;
+        return `
+          <div class="max-w-xl mx-auto">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center border-emerald-500/40 shadow-2xl">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-3xl flex items-center justify-center mx-auto mb-4">
+                ${res.score >= 75 ? '🏅' : '📋'}
+              </div>
+              <div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Mission ${m.number} Complete</div>
+              <h2 class="text-2xl font-black text-white mt-1">${m.title}</h2>
+              <div class="my-5 inline-flex items-baseline gap-2 px-6 py-3 rounded-2xl bg-slate-900 border border-slate-800">
+                <span class="text-4xl font-black text-emerald-400">+${res.score}</span>
+                <span class="text-sm font-bold text-slate-400">/ 100 PTS</span>
+              </div>
+              <p class="text-sm text-slate-300 mb-6">${res.feedback}</p>
+
+              <div class="space-y-2.5">
+                <button onclick="navigateTo('hub')"
+                  class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+                  ${doneCount < 4 ? `Return to Hub (${doneCount}/4 Completed) →` : 'Return to Hub & Claim Finish →'}
+                </button>
+                ${doneCount === 4 ? `
+                  <button onclick="navigateTo('leaderboard')"
+                    class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition">
+                    🏆 View Final Rankings
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Gameplay Router
+      if (m.id === 'phish') return renderPhishGame();
+      if (m.id === 'password') return renderPasswordGame();
+      if (m.id === 'social') return renderSocialGame();
+      if (m.id === 'cleandesk') return renderCleanDeskGame();
+    }
+
+    function completeMission(missionId, score, feedback, extraPhishTraps = 0) {
+      const p = getCurrentPlayer();
+      if (!p) return;
+      const prevScore = p.completed[missionId] ? p.completed[missionId].score : 0;
+      const bestScore = Math.max(prevScore, score);
+      p.completed[missionId] = {
+        score: bestScore,
+        completedAt: Date.now()
+      };
+      p.totalScore = Object.values(p.completed).reduce((acc, item) => acc + item.score, 0);
+      p.phishTrapsHit = (p.phishTrapsHit || 0) + extraPhishTraps;
+      if (Object.keys(p.completed).length === 4) {
+        p.elapsedMs = Date.now() - p.startedAt;
+      }
+      saveState();
+      missionTemp.summary = { score: bestScore, feedback };
+      missionStep = 'summary';
+      render();
+    }
+
+    // =========================================================================
+    // GAME 1: PHISH HUNTER (4 EMAILS x 25 PTS = 100 PTS)
+    // =========================================================================
+    const PHISH_EMAILS = [
+      {
+        fromName: 'IT Helpdesk Security',
+        fromAddr: 'alerts@nm-support-verify.com',
+        subject: 'URGENT: Your Corporate Mailbox Expires in 2 Hours',
+        time: '09:14 AM',
+        body: 'Dear Employee, mandatory server migration requires immediate password confirmation. Failure to verify within 2 hours will lock your account.',
+        linkPreview: 'http://nm-support-verify.com/owa/login.php',
+        isPhish: true,
+        reason: 'Lookalike external domain (nm-support-verify.com) + artificial 2-hour panic deadline.'
+      },
+      {
+        fromName: 'HR Benefits Portal',
+        fromAddr: 'hr-updates@nm-trainingcamp.org',
+        subject: 'Updated 2026 Holiday Calendar (PDF Attached)',
+        time: '10:02 AM',
+        body: 'Hi team, please find the approved 2026 company holiday schedule posted on the internal intranet portal. No login or action is required.',
+        linkPreview: 'https://intranet.nm-trainingcamp.org/hr/holidays-2026',
+        isPhish: false,
+        reason: 'Legitimate internal HTTPS domain, informational message, and zero credential or payment pressure.'
+      },
+      {
+        fromName: 'Nabil Mansour (CEO)',
+        fromAddr: 'ceo.nabil.exec@gmail.com',
+        subject: 'Confidential Vendor Wire — Need Quick Favor',
+        time: '11:47 AM',
+        body: 'Are you at your desk? I am in a board meeting and cannot take calls. Please process an urgent $4,850 supplier transfer before noon. Reply once done.',
+        linkPreview: 'Reply directly to ceo.nabil.exec@gmail.com',
+        isPhish: true,
+        reason: 'Classic CEO Business Email Compromise (BEC): free @gmail.com address + secrecy + urgent wire request.'
+      },
+      {
+        fromName: 'Microsoft 365 Quarantine',
+        fromAddr: 'quarantine@m1crosoft-security-mail.net',
+        subject: '3 Incoming Invoices Held in Spam Quarantine',
+        time: '01:25 PM',
+        body: 'You have 3 pending client invoices blocked by spam filtering. Click "Release Messages" to sign in and deliver them to your inbox.',
+        linkPreview: 'https://m1crosoft-security-mail.net/auth/release',
+        isPhish: true,
+        reason: 'Typosquatted domain using the number "1" in m1crosoft-security-mail.net to harvest M365 credentials.'
+      }
+    ];
+
+    function startMissionPlay(id) {
+      missionStep = 'play';
+      if (id === 'phish') {
+        missionTemp = { idx: 0, score: 0, traps: 0, answered: false, lastCorrect: false };
+      } else if (id === 'password') {
+        missionTemp = { stage: 1, pwValue: '', mfaAnswered: false, mfaCorrect: false };
+      } else if (id === 'social') {
+        missionTemp = { idx: 0, score: 0, answered: false, chosenIdx: -1 };
+      } else if (id === 'cleandesk') {
+        missionTemp = { selected: {}, submitted: false };
+      }
+      render();
+    }
+
+    function answerPhish(userSaysPhish) {
+      if (missionTemp.answered) return;
+      const email = PHISH_EMAILS[missionTemp.idx];
+      const correct = userSaysPhish === email.isPhish;
+      missionTemp.answered = true;
+      missionTemp.lastCorrect = correct;
+      if (correct) {
+        missionTemp.score += 25;
+      } else if (email.isPhish) {
+        missionTemp.traps += 1;
+      }
+      render();
+    }
+
+    function nextPhish() {
+      if (missionTemp.idx < PHISH_EMAILS.length - 1) {
+        missionTemp.idx += 1;
+        missionTemp.answered = false;
+        render();
+      } else {
+        completeMission(
+          'phish',
+          missionTemp.score,
+          `You accurately classified ${missionTemp.score / 25} out of 4 corporate inbox messages.`,
+          missionTemp.traps
+        );
+      }
+    }
+
+    function renderPhishGame() {
+      const email = PHISH_EMAILS[missionTemp.idx];
+      return `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="navigateTo('hub')" class="text-xs font-bold text-slate-400 hover:text-white">← Hub</button>
+            <div class="text-xs font-bold text-emerald-300">Email ${missionTemp.idx + 1} of 4 • Score: ${missionTemp.score}</div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 sm:p-7 border-slate-700">
+            <div class="border-b border-slate-800 pb-4 mb-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                <span>Incoming Corporate Message</span>
+                <span>${email.time}</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white">${email.subject}</h3>
+              <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-slate-200">${email.fromName}</span>
+                <span class="font-mono-code px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">&lt;${email.fromAddr}&gt;</span>
               </div>
             </div>
 
-            <div id="chatFeedback" class="hidden p-4 rounded-2xl border text-xs sm:text-sm"></div>
+            <p class="text-sm text-slate-200 leading-relaxed mb-4">${email.body}</p>
 
-            <div id="chatChoices" class="space-y-2.5">
-              <div class="text-[11px] font-mono uppercase text-slate-400">Choose Your Reply:</div>
-              ${sc.options
-                .map(
-                  (opt, i) => `
-                <button data-idx="${i}" class="chat-opt w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 text-xs sm:text-sm text-slate-200 transition">
-                  💬 "${opt.text}"
-                </button>`
-                )
-                .join('')}
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 text-xs mb-6">
+              <span class="text-slate-400 font-semibold">Hovered Link / Action Target: </span>
+              <span class="font-mono-code text-cyan-300 break-all">${email.linkPreview}</span>
             </div>
 
-            <button id="chatNextBtn" class="hidden w-full py-3.5 rounded-2xl bg-white text-slate-950 font-extrabold text-sm">
-              ${step < CHAT_SCENARIOS.length - 1 ? 'Next Encounter →' : 'Finish Social Engineering Sim →'}
-            </button>
+            ${!missionTemp.answered ? `
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="answerPhish(false)"
+                  class="py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm transition">
+                  ✅ Legitimate (Safe)
+                </button>
+                <button onclick="answerPhish(true)"
+                  class="py-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-extrabold text-sm transition">
+                  🚨 Report Phishing
+                </button>
+              </div>
+            ` : `
+              <div class="rounded-2xl p-4 mb-4 ${missionTemp.lastCorrect ? 'bg-emerald-500/15 border border-emerald-500/40' : 'bg-rose-500/15 border border-rose-500/40'}">
+                <div class="font-extrabold text-sm ${missionTemp.lastCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                  ${missionTemp.lastCorrect ? '✓ Spot On! (+25 PTS)' : '✕ Missed Threat! (0 PTS)'}
+                </div>
+                <p class="text-xs text-slate-200 mt-1">${email.reason}</p>
+              </div>
+              <button onclick="nextPhish()" class="w-full py-3 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-sm transition">
+                ${missionTemp.idx < 3 ? 'Next Email →' : 'Finish Phish Hunter →'}
+              </button>
+            `}
           </div>
-        `;
-
-        document.querySelectorAll('.chat-opt').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const chosen = sc.options[Number(btn.dataset.idx)];
-            totalPts += chosen.points;
-
-            document.getElementById('chatChoices').classList.add('hidden');
-            const fb = document.getElementById('chatFeedback');
-            fb.classList.remove('hidden');
-            fb.className = chosen.correct
-              ? 'p-4 rounded-2xl border bg-emerald-950/60 border-emerald-500/50 text-emerald-200 text-xs sm:text-sm'
-              : 'p-4 rounded-2xl border bg-rose-950/60 border-rose-500/50 text-rose-200 text-xs sm:text-sm';
-            fb.innerHTML = `<strong>${chosen.correct ? `✅ Threat Neutralized (+${chosen.points} pts)!` : `⚠️ Social Engineering Trap (+${chosen.points} pts)!`}</strong> ${chosen.feedback}`;
-
-            const nextBtn = document.getElementById('chatNextBtn');
-            nextBtn.classList.remove('hidden');
-            nextBtn.addEventListener('click', () => {
-              step++;
-              if (step < CHAT_SCENARIOS.length) renderChatStep();
-              else completeModule('mod3', totalPts, 0);
-            });
-          });
-        });
-      }
-
-      renderChatStep();
+        </div>
+      `;
     }
 
-    // ---------------------------------------------------------
-    // GAME 4: CLEAN DESK & ENDPOINT SPOT-THE-RISK
-    // ---------------------------------------------------------
-    function launchDeskAudit() {
-      const stage = document.getElementById('gameStage');
-      const selectedIds = new Set();
-      let submitted = false;
+    // =========================================================================
+    // GAME 2: PASSWORD FORGE & MFA LAB (60 PTS FORGE + 40 PTS MFA = 100 PTS)
+    // =========================================================================
+    function evaluatePassword(pw) {
+      const rules = [
+        { label: 'At least 14 characters long', pass: pw.length >= 14 },
+        { label: 'Includes uppercase & lowercase letters', pass: /[A-Z]/.test(pw) && /[a-z]/.test(pw) },
+        { label: 'Includes at least 1 number & 1 special symbol', pass: /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw) },
+        { label: 'Does NOT contain "nm", "password", or "2026"', pass: pw.length > 0 && !/(nm|password|2026|admin|qwerty)/i.test(pw) }
+      ];
+      const passedCount = rules.filter(r => r.pass).length;
+      let crackTime = 'Instant (< 1 second)';
+      if (pw.length >= 14 && passedCount === 4) crackTime = '400+ Centuries (GPU Resistant)';
+      else if (pw.length >= 10 && passedCount >= 3) crackTime = '3 Weeks';
+      else if (pw.length >= 8) crackTime = '4 Minutes';
+      return { rules, passedCount, crackTime, allPass: passedCount === 4 };
+    }
 
-      function renderDesk() {
-        stage.innerHTML = `
-          <div class="space-y-4">
+    function updatePasswordInput(val) {
+      missionTemp.pwValue = val;
+      const evalRes = evaluatePassword(val);
+      const crackEl = document.getElementById('pw-crack-time');
+      if (crackEl) {
+        crackEl.textContent = evalRes.crackTime;
+        crackEl.className = `font-mono-code font-bold text-xs ${evalRes.allPass ? 'text-emerald-400' : 'text-amber-300'}`;
+      }
+      const listEl = document.getElementById('pw-rules-list');
+      if (listEl) {
+        listEl.innerHTML = evalRes.rules.map(r => `
+          <div class="flex items-center gap-2 text-xs ${r.pass ? 'text-emerald-300' : 'text-slate-400'}">
+            <span>${r.pass ? '✅' : '⬜'}</span>
+            <span>${r.label}</span>
+          </div>
+        `).join('');
+      }
+      const btn = document.getElementById('pw-forge-btn');
+      if (btn) {
+        btn.disabled = !evalRes.allPass;
+        btn.className = evalRes.allPass
+          ? 'w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition cursor-pointer'
+          : 'w-full py-3.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed';
+      }
+    }
+
+    function advancePasswordStage2() {
+      missionTemp.stage = 2;
+      render();
+    }
+
+    function answerMfaChallenge(choice) {
+      if (missionTemp.mfaAnswered) return;
+      missionTemp.mfaAnswered = true;
+      missionTemp.mfaCorrect = (choice === 'deny');
+      render();
+    }
+
+    function renderPasswordGame() {
+      if (missionTemp.stage === 1) {
+        const evalRes = evaluatePassword(missionTemp.pwValue || '');
+        return `
+          <div class="max-w-xl mx-auto space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-mono text-purple-400">WORKSTATION INSPECTION</span>
-              <span class="text-xs font-mono text-slate-300">Selected: <strong>${selectedIds.size} / 4</strong> Hazards</span>
+              <button onclick="navigateTo('hub')" class="text-xs font-bold text-slate-400 hover:text-white">← Hub</button>
+              <div class="text-xs font-bold text-cyan-300">Part 1 of 2 • Password Forge (60 PTS)</div>
             </div>
 
-            <div>
-              <h3 class="text-lg sm:text-xl font-extrabold text-white">Tap the 4 Security Hazards on This Desk</h3>
-              <p class="text-xs text-slate-400 mt-0.5">4 items violate N&amp;M Clean Desk &amp; Endpoint policies; 2 items are safe practices.</p>
+            <div class="glass-card rounded-3xl p-6 border-slate-700">
+              <h3 class="text-xl font-extrabold text-white mb-1">Forge an Enterprise Passphrase</h3>
+              <p class="text-xs text-slate-400 mb-4">Create a simulated strong passphrase (do NOT use your real personal password) that satisfies all 4 security policies.</p>
+
+              <input type="text" value="${escapeHtml(missionTemp.pwValue || '')}" oninput="updatePasswordInput(this.value)"
+                placeholder="Type a strong passphrase e.g. CedarTree#Coffee94!Beirut"
+                class="w-full font-mono-code text-sm bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-white outline-none mb-3" />
+
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between mb-4">
+                <span class="text-xs text-slate-400">Estimated Brute-Force Crack Time:</span>
+                <span id="pw-crack-time" class="font-mono-code font-bold text-xs ${evalRes.allPass ? 'text-emerald-400' : 'text-amber-300'}">${evalRes.crackTime}</span>
+              </div>
+
+              <div id="pw-rules-list" class="space-y-2 mb-6">
+                ${evalRes.rules.map(r => `
+                  <div class="flex items-center gap-2 text-xs ${r.pass ? 'text-emerald-300' : 'text-slate-400'}">
+                    <span>${r.pass ? '✅' : '⬜'}</span>
+                    <span>${r.label}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <button id="pw-forge-btn" ${evalRes.allPass ? '' : 'disabled'} onclick="advancePasswordStage2()"
+                class="${evalRes.allPass ? 'w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition cursor-pointer' : 'w-full py-3.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed'}">
+                Lock In Passphrase (+60 PTS) →
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="navigateTo('hub')" class="text-xs font-bold text-slate-400 hover:text-white">← Hub</button>
+            <div class="text-xs font-bold text-cyan-300">Part 2 of 2 • MFA Fatigue Defense (40 PTS)</div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 border-slate-700">
+            <div class="rounded-2xl bg-slate-900 border border-amber-500/40 p-4 mb-5">
+              <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">📲 Authenticator Push Alert • 11:42 PM</div>
+              <p class="text-sm text-slate-200">
+                You are watching a movie at home when your phone buzzes <strong>4 times in a row</strong> asking:
+                <span class="italic text-white">"Approve sign-in to N&amp;M Corporate VPN from Frankfurt, Germany?"</span>
+              </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${DESK_ZONES.map((z) => {
-                const isSelected = selectedIds.has(z.id);
-                let borderStyle = isSelected
-                  ? 'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400/30'
-                  : 'bg-slate-900/90 border-slate-800 hover:border-slate-600';
+            ${!missionTemp.mfaAnswered ? `
+              <div class="space-y-2.5">
+                <button onclick="answerMfaChallenge('approve')" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
+                  <strong>A)</strong> Tap "Approve" so the notifications stop buzzing.
+                </button>
+                <button onclick="answerMfaChallenge('deny')" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
+                  <strong>B)</strong> Tap "Deny / Report Suspicious" and reset your password immediately.
+                </button>
+                <button onclick="answerMfaChallenge('ignore')" class="w-full text-left p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
+                  <strong>C)</strong> Put your phone on Airplane Mode and ignore it until next week.
+                </button>
+              </div>
+            ` : `
+              <div class="rounded-2xl p-4 mb-4 ${missionTemp.mfaCorrect ? 'bg-emerald-500/15 border border-emerald-500/40' : 'bg-rose-500/15 border border-rose-500/40'}">
+                <div class="font-extrabold text-sm ${missionTemp.mfaCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                  ${missionTemp.mfaCorrect ? '✓ Correct Defense! (+40 PTS)' : '✕ MFA Fatigue Trap! (0 PTS)'}
+                </div>
+                <p class="text-xs text-slate-200 mt-1">
+                  Repeated unexpected push notifications mean an attacker already has your password and is spamming MFA prompts hoping you tap Approve. Denying and changing your password stops the breach.
+                </p>
+              </div>
+              <button onclick="completeMission('password', ${missionTemp.mfaCorrect ? 100 : 60}, 'You forged a 400-century brute-force resistant passphrase and tackled MFA fatigue defense.')"
+                class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+                Finish Password &amp; MFA Lab →
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
 
-                if (submitted) {
-                  if (z.isHazard && isSelected) borderStyle = 'bg-emerald-950/60 border-emerald-500';
-                  else if (z.isHazard && !isSelected) borderStyle = 'bg-rose-950/60 border-rose-500';
-                  else if (!z.isHazard && isSelected) borderStyle = 'bg-rose-950/60 border-rose-500';
-                  else borderStyle = 'bg-slate-900/60 border-slate-800 opacity-75';
-                }
+    // =========================================================================
+    // GAME 3: SOCIAL ENGINEERING CHAT SIMULATOR (3 SCENARIOS = 100 PTS)
+    // =========================================================================
+    const SOCIAL_SCENARIOS = [
+      {
+        channel: 'Direct Message • Internal Teams Chat',
+        sender: 'Rami (IT Support — External Guest)',
+        msg: 'Hey! We are patching your payroll portal access right now. Can you read me the 6-digit SMS code that just arrived on your phone so I can sync your token?',
+        options: [
+          { text: 'Send him the 6-digit code quickly so payroll access is not interrupted.', pts: 0, explain: 'Never share MFA/SMS codes—IT staff never need your 2FA code to patch a server.' },
+          { text: 'Refuse, do not share the code, and report the message to the official IT Security desk.', pts: 34, explain: 'Correct! Legitimate IT administrators never request personal MFA codes.' },
+          { text: 'Ask him for his employee ID number first, then send the code.', pts: 0, explain: 'An attacker can easily fake an employee ID; the code itself must never be shared.' }
+        ]
+      },
+      {
+        channel: 'Office Lobby • Badge Access Door',
+        sender: 'Visitor Carrying Two Heavy Boxes',
+        msg: 'Hey, my hands are totally full and I left my contractor badge at my desk on the 4th floor—mind holding the secure server-hall door open for me?',
+        options: [
+          { text: 'Hold the door open to be polite since he looks like a regular contractor.', pts: 0, explain: 'This is classic physical tailgating—attackers use props like boxes to bypass badge readers.' },
+          { text: 'Politely decline and direct him to Reception to sign in and get a temporary visitor badge.', pts: 33, explain: 'Spot on! Enforcing badge checks prevents unauthorized physical access.' },
+          { text: 'Lend him your own badge for 5 minutes so he can drop the boxes off.', pts: 0, explain: 'Never lend your access badge—all actions taken under your badge are audited to you.' }
+        ]
+      },
+      {
+        channel: 'Phone Call • "External Compliance Auditor"',
+        sender: 'Caller claiming to represent ISO Audit Partners',
+        msg: 'We are finalizing N&M’s compliance certificate today and just need you to email a CSV of active employee emails and roles to audit-upload@external-check.co within 15 minutes.',
+        options: [
+          { text: 'Email the staff directory immediately so the company does not fail its audit.', pts: 0, explain: 'Unverified external callers requesting internal rosters are conducting reconnaissance for spear-phishing.' },
+          { text: 'Decline to send data over phone request and verify with your manager/Compliance Officer via official channels.', pts: 33, explain: 'Great work! Always verify third-party data requests through internal leadership.' },
+          { text: 'Send only the Finance and HR emails since those are smaller lists.', pts: 0, explain: 'Finance and HR are the highest-value targets for spear-phishing and BEC attacks.' }
+        ]
+      }
+    ];
 
-                return `
-                  <button
-                    data-zid="${z.id}"
-                    ${submitted ? 'disabled' : ''}
-                    class="desk-zone text-left p-4 rounded-2xl border transition flex flex-col justify-between gap-2 ${borderStyle}"
-                  >
-                    <div>
-                      <div class="flex items-center justify-between">
-                        <span class="text-2xl">${z.icon}</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full ${
-                          submitted
-                            ? z.isHazard
-                              ? 'bg-rose-500/20 text-rose-300'
-                              : 'bg-emerald-500/20 text-emerald-300'
-                            : isSelected
-                            ? 'bg-amber-400 text-slate-950 font-bold'
-                            : 'bg-slate-800 text-slate-400'
-                        }">
-                          ${
-                            submitted
-                              ? z.isHazard
-                                ? 'HAZARD'
-                                : 'SAFE'
-                              : isSelected
-                              ? 'FLAGGED'
-                              : 'INSPECT'
-                          }
-                        </span>
-                      </div>
-                      <div class="font-bold text-white text-sm mt-2">${z.title}</div>
-                      <p class="text-xs text-slate-300 mt-1 leading-relaxed">${z.detail}</p>
-                    </div>
-                    ${
-                      submitted
-                        ? `<div class="pt-2 mt-1 border-t border-slate-800 text-[11px] text-slate-200">${z.riskReason}</div>`
-                        : ''
-                    }
+    function chooseSocialOption(optIdx) {
+      if (missionTemp.answered) return;
+      const sc = SOCIAL_SCENARIOS[missionTemp.idx];
+      missionTemp.answered = true;
+      missionTemp.chosenIdx = optIdx;
+      missionTemp.score += sc.options[optIdx].pts;
+      render();
+    }
+
+    function nextSocialScenario() {
+      if (missionTemp.idx < SOCIAL_SCENARIOS.length - 1) {
+        missionTemp.idx += 1;
+        missionTemp.answered = false;
+        missionTemp.chosenIdx = -1;
+        render();
+      } else {
+        completeMission(
+          'social',
+          Math.min(100, missionTemp.score),
+          `You scored ${Math.min(100, missionTemp.score)}/100 defending against pretexting, tailgating, and phone vishing.`
+        );
+      }
+    }
+
+    function renderSocialGame() {
+      const sc = SOCIAL_SCENARIOS[missionTemp.idx];
+      const chosen = missionTemp.answered ? sc.options[missionTemp.chosenIdx] : null;
+      return `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="navigateTo('hub')" class="text-xs font-bold text-slate-400 hover:text-white">← Hub</button>
+            <div class="text-xs font-bold text-violet-300">Encounter ${missionTemp.idx + 1} of 3 • Score: ${missionTemp.score}</div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 border-slate-700">
+            <div class="text-xs font-bold uppercase tracking-wider text-violet-300 mb-3">${sc.channel}</div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-5">
+              <div class="text-xs font-extrabold text-white mb-1">💬 ${sc.sender}</div>
+              <p class="text-sm text-slate-200 leading-relaxed">"${sc.msg}"</p>
+            </div>
+
+            ${!missionTemp.answered ? `
+              <div class="space-y-2.5">
+                ${sc.options.map((o, i) => `
+                  <button onclick="chooseSocialOption(${i})"
+                    class="w-full text-left p-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-violet-400 text-xs sm:text-sm text-slate-200 transition">
+                    <span class="font-black text-violet-300 mr-1.5">${['A', 'B', 'C'][i]})</span> ${o.text}
                   </button>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="rounded-2xl p-4 mb-4 ${chosen.pts > 0 ? 'bg-emerald-500/15 border border-emerald-500/40' : 'bg-rose-500/15 border border-rose-500/40'}">
+                <div class="font-extrabold text-sm ${chosen.pts > 0 ? 'text-emerald-300' : 'text-rose-300'}">
+                  ${chosen.pts > 0 ? `✓ Human Firewall Held! (+${chosen.pts} PTS)` : '✕ Social Engineering Breach! (0 PTS)'}
+                </div>
+                <p class="text-xs text-slate-200 mt-1">${chosen.explain}</p>
+              </div>
+              <button onclick="nextSocialScenario()" class="w-full py-3.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-sm transition">
+                ${missionTemp.idx < 2 ? 'Next Encounter →' : 'Finish Social Engineering Sim →'}
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // GAME 4: CLEAN DESK & ENDPOINT AUDIT (SELECT 4 HAZARDS OUT OF 6 = 100 PTS)
+    // =========================================================================
+    const DESK_ITEMS = [
+      { id: 'monitor', icon: '🖥️', title: 'Unlocked Workstation', desc: 'Employee stepped out for lunch with active ERP session open.', isRisk: true, note: 'Unlocked screens allow anyone walking by to export data or send emails.' },
+      { id: 'sticky', icon: '🗒️', title: 'Yellow Sticky Note on Monitor', desc: 'Reads: "VPN Backup: Welcome@NM88"', isRisk: true, note: 'Written credentials defeat authentication controls.' },
+      { id: 'usb', icon: '💾', title: 'Unlabeled USB Flash Drive', desc: 'Found near elevator and plugged into desktop USB port.', isRisk: true, note: 'Unknown USBs can inject malware or keystroke payloads.' },
+      { id: 'yubikey', icon: '🔑', title: 'Company Hardware Security Key', desc: 'FIDO2 key attached to employee’s personal lanyard.', isRisk: false, note: 'Safe practice—hardware FIDO2 keys are phishing-resistant MFA.' },
+      { id: 'folder', icon: '📂', title: 'Open "Q4 Payroll" Folder', desc: 'Printed salary sheet left face-up next to shared visitor desk.', isRisk: true, note: 'Confidential PII/financial records must be locked away when unattended.' },
+      { id: 'notebook', icon: '📓', title: 'Closed Blank Sketchpad', desc: 'Company-issued notebook with no sensitive notes visible.', isRisk: false, note: 'No sensitive data exposed.' }
+    ];
+
+    function toggleDeskItem(id) {
+      if (missionTemp.submitted) return;
+      if (missionTemp.selected[id]) {
+        delete missionTemp.selected[id];
+      } else if (Object.keys(missionTemp.selected).length < 4) {
+        missionTemp.selected[id] = true;
+      }
+      render();
+    }
+
+    function submitDeskAudit() {
+      if (missionTemp.submitted) return;
+      missionTemp.submitted = true;
+      let correctFlags = 0;
+      DESK_ITEMS.forEach(item => {
+        if (item.isRisk && missionTemp.selected[item.id]) correctFlags += 1;
+      });
+      missionTemp.score = correctFlags * 25;
+      missionTemp.correctFlags = correctFlags;
+      render();
+    }
+
+    function renderCleanDeskGame() {
+      const selectedCount = Object.keys(missionTemp.selected).length;
+      return `
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="navigateTo('hub')" class="text-xs font-bold text-slate-400 hover:text-white">← Hub</button>
+            <div class="text-xs font-bold text-amber-300">Selected: ${selectedCount} / 4 Security Risks</div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 border-slate-700">
+            <h3 class="text-xl font-extrabold text-white mb-1">Workstation &amp; Clean Desk Inspection</h3>
+            <p class="text-xs text-slate-400 mb-5">Tap the <strong>4 security violations</strong> on this unattended workstation before submitting your audit.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              ${DESK_ITEMS.map(item => {
+                const picked = Boolean(missionTemp.selected[item.id]);
+                let cardStyle = picked
+                  ? 'border-amber-400 bg-amber-500/15'
+                  : 'border-slate-800 bg-slate-900/90 hover:border-slate-600';
+                if (missionTemp.submitted) {
+                  if (item.isRisk && picked) cardStyle = 'border-emerald-400 bg-emerald-500/15';
+                  else if (item.isRisk && !picked) cardStyle = 'border-rose-400 bg-rose-500/15';
+                  else if (!item.isRisk && picked) cardStyle = 'border-rose-400 bg-rose-500/15';
+                }
+                return `
+                  <div onclick="toggleDeskItem('${item.id}')" class="cursor-pointer rounded-2xl p-4 border transition ${cardStyle}">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-2xl">${item.icon}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded ${picked ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                        ${picked ? 'Flagged Risk' : 'Tap to Flag'}
+                      </span>
+                    </div>
+                    <div class="font-bold text-sm text-white">${item.title}</div>
+                    <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+                    ${missionTemp.submitted ? `
+                      <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] ${item.isRisk ? 'text-emerald-300' : 'text-slate-300'}">
+                        <strong>${item.isRisk ? '🚨 Violation:' : '✅ Compliant:'}</strong> ${item.note}
+                      </div>
+                    ` : ''}
+                  </div>
                 `;
               }).join('')}
             </div>
 
-            ${
-              !submitted
-                ? `<button
-                    id="submitDeskAuditBtn"
-                    ${selectedIds.size !== 4 ? 'disabled' : ''}
-                    class="w-full py-3.5 rounded-2xl font-extrabold text-sm transition ${
-                      selectedIds.size === 4
-                        ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 shadow-lg cursor-pointer'
-                        : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                    }"
-                  >
-                    ${selectedIds.size === 4 ? '🔍 Submit Workstation Audit' : `Select ${4 - selectedIds.size} More Hazard(s)`}
-                  </button>`
-                : `<button id="finishDeskAuditBtn" class="w-full py-3.5 rounded-2xl bg-white text-slate-950 font-extrabold text-sm">
-                    Complete Workstation Audit →
-                  </button>`
-            }
+            ${!missionTemp.submitted ? `
+              <button ${selectedCount === 4 ? '' : 'disabled'} onclick="submitDeskAudit()"
+                class="${selectedCount === 4 ? 'w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer' : 'w-full py-3.5 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm cursor-not-allowed'}">
+                Submit Audit (${selectedCount}/4 Selected)
+              </button>
+            ` : `
+              <button onclick="completeMission('cleandesk', ${missionTemp.score}, 'You identified ${missionTemp.correctFlags} out of 4 clean-desk and endpoint security hazards.')"
+                class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition">
+                Complete Clean Desk Audit (+${missionTemp.score} PTS) →
+              </button>
+            `}
           </div>
-        `;
-
-        if (!submitted) {
-          document.querySelectorAll('.desk-zone').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const id = btn.dataset.zid;
-              if (selectedIds.has(id)) {
-                selectedIds.delete(id);
-              } else if (selectedIds.size < 4) {
-                selectedIds.add(id);
-              } else {
-                showToast('Unselect one item first (max 4 hazards).', 'warn');
-              }
-              renderDesk();
-            });
-          });
-
-          const subBtn = document.getElementById('submitDeskAuditBtn');
-          if (subBtn && selectedIds.size === 4) {
-            subBtn.addEventListener('click', () => {
-              submitted = true;
-              renderDesk();
-            });
-          }
-        } else {
-          document.getElementById('finishDeskAuditBtn').addEventListener('click', () => {
-            let correctHazards = 0;
-            DESK_ZONES.forEach((z) => {
-              if (z.isHazard && selectedIds.has(z.id)) correctHazards++;
-            });
-            const score = correctHazards * 25;
-            completeModule('mod4', score, 0);
-          });
-        }
-      }
-
-      renderDesk();
+        </div>
+      `;
     }
 
-    // ---------------------------------------------------------
-    // 11. LEADERBOARD SORTING & RENDERING
-    // ---------------------------------------------------------
-    function getSortedPlayers() {
-      return [...allPlayers].sort((a, b) => {
-        const compA = a.modulesCompleted || 0;
-        const compB = b.modulesCompleted || 0;
-        if (compB !== compA) return compB - compA;
-
-        const scoreA = a.totalScore || 0;
-        const scoreB = b.totalScore || 0;
-        if (scoreB !== scoreA) return scoreB - scoreA;
-
-        const timeA = a.completionTimeSeconds ?? 999999;
-        const timeB = b.completionTimeSeconds ?? 999999;
-        return timeA - timeB;
-      });
+    // =========================================================================
+    // LIVE CLASS LEADERBOARD + WHATSAPP SCORE CARD SHARE
+    // =========================================================================
+    function buildWhatsAppShareUrl(player) {
+      if (!player) return 'https://wa.me/';
+      const done = Object.keys(player.completed || {}).length;
+      const timeStr = formatDuration(player.elapsedMs || 0);
+      const liveUrl = window.location.href.split('#')[0].split('?')[0];
+      const msg = [
+        `🛡️ *N&M Training Camp — Cyber Readiness Score Card*`,
+        `👤 Trainee: *${player.name}* (${player.department})`,
+        `✅ Missions Cleared: *${done}/4*`,
+        `🏆 Final Score: *${player.totalScore} / 400 PTS*`,
+        `⏱️ Completion Time: *${timeStr}*`,
+        `🔗 Join the Camp: ${liveUrl}`
+      ].join('\n');
+      return `https://wa.me/?text=${encodeURIComponent(msg)}`;
     }
 
     function renderLeaderboard() {
-      const sorted = getSortedPlayers();
-      document.getElementById('headerPlayerCount').textContent = sorted.length;
+      const ranked = getRankedPlayers();
+      const me = getCurrentPlayer();
+      const leader = ranked.length > 0 ? ranked[0] : null;
 
-      const champBanner = document.getElementById('championBanner');
-      const firstFinisher = sorted.find((p) => (p.modulesCompleted || 0) >= 4);
-      if (firstFinisher) {
-        champBanner.classList.remove('hidden');
-        document.getElementById('championName').textContent = `${firstFinisher.name} (${firstFinisher.department})`;
-        document.getElementById('championMeta').textContent = `4/4 Missions • ${firstFinisher.totalScore} PTS • Time: ${formatSeconds(firstFinisher.completionTimeSeconds)}`;
-      } else {
-        champBanner.classList.add('hidden');
-      }
-
-      const tbody = document.getElementById('leaderboardBody');
-      if (sorted.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-10 text-center text-slate-500 text-sm">
-              Waiting for trainees to join N&amp;M Training Camp...
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = sorted
-        .map((p, index) => {
-          const rank = index + 1;
-          const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
-          const isMe = p.id === localPlayer.id;
-          const done = p.modulesCompleted || 0;
-          const elapsed = done >= 4
-            ? formatSeconds(p.completionTimeSeconds)
-            : p.startedAt
-            ? formatSeconds(Math.floor((Date.now() - p.startedAt) / 1000))
-            : '--:--';
-
-          return `
-            <tr class="${isMe ? 'bg-emerald-500/10' : 'hover:bg-slate-900/50'} transition">
-              <td class="py-3.5 px-4 font-extrabold text-base ${rank <= 3 ? 'text-amber-300' : 'text-slate-400'}">
-                ${medal}
-              </td>
-              <td class="py-3.5 px-3">
-                <div class="font-bold text-white flex items-center gap-1.5">
-                  <span>${p.name}</span>
-                  ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono">YOU</span>' : ''}
-                </div>
-                <div class="text-[11px] text-slate-400 sm:hidden">${p.department}</div>
-              </td>
-              <td class="py-3.5 px-3 hidden sm:table-cell text-xs text-slate-300">
-                ${p.department}
-              </td>
-              <td class="py-3.5 px-3 text-center">
-                <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold ${
-                  done >= 4 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'
-                }">
-                  ${done}/4
-                </span>
-              </td>
-              <td class="py-3.5 px-3 text-right font-extrabold font-mono text-emerald-400">
-                ${p.totalScore || 0}
-              </td>
-              <td class="py-3.5 px-4 text-right font-mono text-xs text-amber-300">
-                ${elapsed}
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-    }
-
-    // ---------------------------------------------------------
-    // 12. ADMIN ANALYTICS, DEMO BOTS, CSV EXPORT & FULL RESET
-    // ---------------------------------------------------------
-    function renderAdminAnalytics() {
-      const total = allPlayers.length;
-      const finishers = allPlayers.filter((p) => (p.modulesCompleted || 0) >= 4).length;
-      const avgScore = total > 0
-        ? Math.round(allPlayers.reduce((sum, p) => sum + (p.totalScore || 0), 0) / total)
-        : 0;
-      const totalPhishFails = allPlayers.reduce((sum, p) => sum + (p.phishingMistakes || 0), 0);
-      const phishAttempts = allPlayers.filter((p) => p.completedModules && p.completedModules.mod1 !== undefined).length * 3;
-      const phishTrapRate = phishAttempts > 0 ? Math.round((totalPhishFails / phishAttempts) * 100) : 0;
-
-      document.getElementById('kpiTotalPlayers').textContent = total;
-      document.getElementById('kpiFinishers').textContent = finishers;
-      document.getElementById('kpiAvgScore').textContent = `${avgScore} / 400`;
-      document.getElementById('kpiPhishRate').textContent = `${phishTrapRate}%`;
-
-      // Department Breakdown
-      const depts = ['Finance', 'IT', 'HR', 'Operations', 'Sales'];
-      const deptContainer = document.getElementById('deptAnalyticsContainer');
-      if (total === 0) {
-        deptContainer.innerHTML = '<p class="text-slate-500">No player data recorded yet.</p>';
-      } else {
-        deptContainer.innerHTML = depts
-          .map((d) => {
-            const members = allPlayers.filter((p) => p.department === d);
-            const avg = members.length
-              ? Math.round(members.reduce((s, m) => s + (m.totalScore || 0), 0) / members.length)
-              : 0;
-            const pct = Math.min(100, Math.round((avg / 400) * 100));
-            return `
-              <div>
-                <div class="flex justify-between text-slate-300 mb-1">
-                  <span>${d} (${members.length} staff)</span>
-                  <span class="font-mono font-bold text-emerald-400">${avg} pts (${pct}%)</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-                  <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400" style="width: ${pct}%"></div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      // Module Breakdown
-      const modContainer = document.getElementById('moduleAnalyticsContainer');
-      if (total === 0) {
-        modContainer.innerHTML = '<p class="text-slate-500">No module completions recorded yet.</p>';
-      } else {
-        modContainer.innerHTML = MODULES_META.map((m) => {
-          const scores = allPlayers
-            .map((p) => (p.completedModules ? p.completedModules[m.id] : undefined))
-            .filter((v) => v !== undefined);
-          const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-          return `
+      return `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="flex justify-between text-slate-300 mb-1">
-                <span>${m.icon} ${m.title}</span>
-                <span class="font-mono font-bold text-cyan-300">${avg} / 100 (${scores.length} plays)</span>
+              <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                Real-Time Readiness Standings
               </div>
-              <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-                <div class="h-full bg-cyan-400" style="width: ${avg}%"></div>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-0.5">🏆 Live Class Leaderboard</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Ranked by: 1) Missions Completed (4/4) → 2) Total Score → 3) Fastest Time</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${me ? `
+                <button onclick="navigateTo('hub')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">
+                  ← Return to My Missions
+                </button>
+                <a href="${buildWhatsAppShareUrl(me)}" target="_blank" rel="noopener"
+                  class="px-4 py-2.5 rounded-xl bg-[#25D366] hover:brightness-110 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 transition">
+                  <span>📲</span><span>Share Score Card (WhatsApp)</span>
+                </a>
+              ` : `
+                <button onclick="navigateTo('onboarding')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">
+                  Join as Trainee →
+                </button>
+              `}
+            </div>
+          </div>
+
+          ${leader ? `
+            <div class="rounded-2xl p-5 bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-emerald-500/15 border border-amber-400/50 flex items-center gap-4">
+              <div class="text-4xl">👑</div>
+              <div>
+                <div class="text-[11px] font-black uppercase tracking-widest text-amber-300">
+                  ${Object.keys(leader.completed || {}).length === 4 ? 'First to Finish 4/4 — Current Leader' : 'Current Pace Leader'}
+                </div>
+                <div class="text-xl font-black text-white">${escapeHtml(leader.name)} <span class="text-sm font-bold text-slate-300">(${escapeHtml(leader.department)})</span></div>
+                <div class="text-xs font-semibold text-amber-200/90 mt-0.5">
+                  ${Object.keys(leader.completed || {}).length}/4 Missions • ${leader.totalScore} PTS • Time: ${formatDuration(leader.elapsedMs || 0)}
+                </div>
               </div>
             </div>
-          `;
-        }).join('');
-      }
+          ` : ''}
+
+          <div class="glass-card rounded-2xl overflow-hidden border-slate-800">
+            ${ranked.length === 0 ? `
+              <div class="p-10 text-center text-sm text-slate-400">
+                No trainees registered yet. Scan the <strong>Class QR</strong> to start the race!
+              </div>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-900/60">
+                      <th class="py-3.5 px-4">Rank</th>
+                      <th class="py-3.5 px-4">Trainee</th>
+                      <th class="py-3.5 px-4 text-center">Missions</th>
+                      <th class="py-3.5 px-4 text-right">Score</th>
+                      <th class="py-3.5 px-4 text-right">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/80 text-sm">
+                    ${ranked.map((pl, idx) => {
+                      const done = Object.keys(pl.completed || {}).length;
+                      const isMe = me && me.id === pl.id;
+                      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                      return `
+                        <tr class="${isMe ? 'bg-emerald-500/10' : 'hover:bg-slate-900/40'}">
+                          <td class="py-3.5 px-4 font-black text-base">${medal}</td>
+                          <td class="py-3.5 px-4">
+                            <div class="font-bold text-white flex items-center gap-2">
+                              <span>${escapeHtml(pl.name)}</span>
+                              ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 text-[10px] font-black">YOU</span>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-400">${escapeHtml(pl.department)}</div>
+                          </td>
+                          <td class="py-3.5 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${done === 4 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                              ${done}/4
+                            </span>
+                          </td>
+                          <td class="py-3.5 px-4 text-right font-black text-cyan-300">${pl.totalScore}</td>
+                          <td class="py-3.5 px-4 text-right font-mono-code text-xs text-amber-300">${formatDuration(pl.elapsedMs || 0)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
     }
 
-    function updateAllLiveViews() {
-      renderLeaderboard();
-      renderAdminAnalytics();
-    }
-
-    // Simulate 6 Demo Classmates
-    document.getElementById('adminSimBotsBtn').addEventListener('click', async () => {
-      const demoRoster = [
-        { name: 'Sara Khoury', dept: 'IT', mods: { mod1: 100, mod2: 100, mod3: 100, mod4: 100 }, time: 94, phishFail: 0 },
-        { name: 'Omar Fares', dept: 'Finance', mods: { mod1: 75, mod2: 100, mod3: 67, mod4: 100 }, time: 112, phishFail: 1 },
-        { name: 'Maya Nassar', dept: 'HR', mods: { mod1: 100, mod2: 85, mod3: 100, mod4: 75 }, time: 128, phishFail: 0 },
-        { name: 'Tarek Saab', dept: 'Operations', mods: { mod1: 50, mod2: 70, mod3: 67, mod4: 75 }, time: 145, phishFail: 2 },
-        { name: 'Lea Chahine', dept: 'Sales', mods: { mod1: 75, mod2: 85, mod3: 100, mod4: 50 }, time: 136, phishFail: 1 },
-        { name: 'Jad Abou Zeid', dept: 'Finance', mods: { mod1: 50, mod2: 60, mod3: 33, mod4: 75 }, time: 160, phishFail: 2 }
+    // =========================================================================
+    // INSTRUCTOR / ADMIN COMMAND CENTER (SIMULATE + CSV + RESET)
+    // =========================================================================
+    function simulateClassmates() {
+      const bots = [
+        { name: 'Sara Khoury', department: 'Finance', totalScore: 315, elapsedMs: 245000, phishTrapsHit: 2, scores: { phish: 50, password: 100, social: 65, cleandesk: 100 } },
+        { name: 'Jad Mansour', department: 'IT', totalScore: 400, elapsedMs: 198000, phishTrapsHit: 0, scores: { phish: 100, password: 100, social: 100, cleandesk: 100 } },
+        { name: 'Maya Darwish', department: 'HR', totalScore: 290, elapsedMs: 274000, phishTrapsHit: 2, scores: { phish: 50, password: 60, social: 100, cleandesk: 80 } },
+        { name: 'Tariq Hamdan', department: 'Operations', totalScore: 340, elapsedMs: 229000, phishTrapsHit: 1, scores: { phish: 75, password: 100, social: 65, cleandesk: 100 } },
+        { name: 'Nour Al-Amin', department: 'Sales', totalScore: 265, elapsedMs: 312000, phishTrapsHit: 3, scores: { phish: 25, password: 60, social: 100, cleandesk: 80 } },
+        { name: 'Rami Sleiman', department: 'Finance', totalScore: 350, elapsedMs: 215000, phishTrapsHit: 1, scores: { phish: 75, password: 100, social: 100, cleandesk: 75 } }
       ];
 
-      for (const bot of demoRoster) {
-        const id = 'demo_' + bot.name.toLowerCase().replace(/\s+/g, '_');
-        const totalScore = Object.values(bot.mods).reduce((a, b) => a + b, 0);
-        const botDoc = {
+      bots.forEach((b, idx) => {
+        const id = 'sim_' + idx + '_' + Date.now();
+        state.players[id] = {
           id,
-          name: bot.name,
-          department: bot.dept,
-          completedModules: bot.mods,
-          modulesCompleted: 4,
-          totalScore,
-          phishingMistakes: bot.phishFail,
-          startedAt: Date.now() - bot.time * 1000,
-          finishedAt: Date.now(),
-          completionTimeSeconds: bot.time,
-          epoch: sessionEpoch
+          name: b.name,
+          department: b.department,
+          startedAt: Date.now() - b.elapsedMs,
+          elapsedMs: b.elapsedMs,
+          totalScore: b.totalScore,
+          phishTrapsHit: b.phishTrapsHit,
+          completed: {
+            phish: { score: b.scores.phish, completedAt: Date.now() },
+            password: { score: b.scores.password, completedAt: Date.now() },
+            social: { score: b.scores.social, completedAt: Date.now() },
+            cleandesk: { score: b.scores.cleandesk, completedAt: Date.now() }
+          }
         };
+      });
+      saveState();
+      render();
+    }
 
-        if (useCloudSync && db && currentUser) {
-          await setDoc(doc(db, ...PLAYERS_COL_PATH, id), botDoc);
-        } else {
-          allPlayers = allPlayers.filter((p) => p.id !== id);
-          allPlayers.push(botDoc);
-        }
-      }
-
-      if (!useCloudSync) updateAllLiveViews();
-      showToast('6 simulated classmates added to leaderboard & analytics!', 'success');
-    });
-
-    // Export CSV Vulnerability Report
-    document.getElementById('adminExportCsvBtn').addEventListener('click', () => {
-      const sorted = getSortedPlayers();
-      const headers = ['Rank', 'Name', 'Department', 'Modules_Completed', 'Total_Score', 'Time_Seconds', 'Phishing_Traps_Missed', 'Security_Rank'];
-      const rows = sorted.map((p, i) => [
-        i + 1,
-        `"${p.name}"`,
-        p.department,
-        `${p.modulesCompleted || 0}/4`,
-        p.totalScore || 0,
-        p.completionTimeSeconds ?? 'In Progress',
-        p.phishingMistakes || 0,
-        `"${computeRankBadge(p.totalScore || 0, p.modulesCompleted || 0)}"`
-      ]);
-
-      const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    function exportVulnerabilityCsv() {
+      const ranked = getRankedPlayers();
+      const headers = ['Rank', 'Trainee_Name', 'Department', 'Missions_Completed', 'Total_Score', 'Phish_Hunter', 'Password_Lab', 'Social_Eng', 'Clean_Desk', 'Completion_Time'];
+      const rows = ranked.map((p, idx) => {
+        const c = p.completed || {};
+        return [
+          idx + 1,
+          `"${p.name.replace(/"/g, '""')}"`,
+          p.department,
+          Object.keys(c).length,
+          p.totalScore,
+          c.phish ? c.phish.score : 0,
+          c.password ? c.password.score : 0,
+          c.social ? c.social.score : 0,
+          c.cleandesk ? c.cleandesk.score : 0,
+          formatDuration(p.elapsedMs || 0)
+        ].join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `NM_Training_Camp_ITM401_Report.csv`;
-      document.body.appendChild(a);
+      a.download = `NM_Training_Camp_Vulnerability_Report_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Vulnerability CSV Report downloaded!', 'success');
-    });
+    }
 
-    // Full Reset All Data (Deletes Firestore docs + increments epoch so all phones reset)
-    document.getElementById('adminResetAllBtn').addEventListener('click', () => {
-      document.getElementById('confirmModal').classList.remove('hidden');
-    });
+    function resetAllGameData() {
+      state = { currentPlayerId: null, players: {} };
+      saveState();
+      render();
+    }
 
-    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
-      document.getElementById('confirmModal').classList.add('hidden');
-    });
+    function renderAdmin() {
+      const players = Object.values(state.players);
+      const total = players.length;
+      const completedAll = players.filter(p => Object.keys(p.completed || {}).length === 4).length;
+      const avgScore = total ? Math.round(players.reduce((s, p) => s + p.totalScore, 0) / total) : 0;
 
-    document.getElementById('confirmProceedBtn').addEventListener('click', async () => {
-      document.getElementById('confirmModal').classList.add('hidden');
-      const nextEpoch = sessionEpoch + 1;
-      sessionEpoch = nextEpoch;
+      // Phishing trap rate across players who attempted Phish Hunter
+      const phishAttempts = players.filter(p => p.completed && p.completed.phish);
+      const phishAvg = phishAttempts.length
+        ? Math.round(phishAttempts.reduce((s, p) => s + p.completed.phish.score, 0) / phishAttempts.length)
+        : 100;
+      const trapRate = phishAttempts.length ? Math.max(0, 100 - phishAvg) : 0;
 
-      if (useCloudSync && db && currentUser) {
-        try {
-          const snap = await getDocs(collection(db, ...PLAYERS_COL_PATH));
-          const deletions = [];
-          snap.forEach((d) => deletions.push(deleteDoc(doc(db, ...PLAYERS_COL_PATH, d.id))));
-          await Promise.all(deletions);
+      // Department breakdown
+      const depts = ['Finance', 'HR', 'IT', 'Operations', 'Sales'];
+      const deptStats = depts.map(d => {
+        const group = players.filter(p => p.department === d);
+        const avg = group.length ? Math.round(group.reduce((s, p) => s + p.totalScore, 0) / group.length) : null;
+        return { dept: d, count: group.length, avg };
+      }).filter(x => x.count > 0);
 
-          await setDoc(doc(db, ...META_DOC_PATH), {
-            sessionEpoch: nextEpoch,
-            resetAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          console.error('Reset error:', err);
-        }
-      }
+      // Module averages
+      const modStats = MISSIONS.map(m => {
+        const attempts = players.filter(p => p.completed && p.completed[m.id]);
+        const avg = attempts.length
+          ? Math.round(attempts.reduce((s, p) => s + p.completed[m.id].score, 0) / attempts.length)
+          : null;
+        return { title: m.title, icon: m.icon, count: attempts.length, avg };
+      });
 
-      allPlayers = [];
-      clearLocalSession();
-      localPlayer.epoch = nextEpoch;
-      stopRaceTimer();
-      updateAllLiveViews();
-      showView('onboarding');
-      showToast('All data wiped! Ready for a brand-new class race.', 'success');
-    });
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-black uppercase tracking-wider">
+                Instructor / Admin Mode
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">N&amp;M Command &amp; Vulnerability Analytics</h2>
+            </div>
+            <button onclick="navigateTo(state.currentPlayerId ? 'hub' : 'onboarding')"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+              ← Exit Admin
+            </button>
+          </div>
 
-    // ---------------------------------------------------------
-    // 13. NAVIGATION & MODAL EVENT LISTENERS
-    // ---------------------------------------------------------
-    document.getElementById('navHomeBtn').addEventListener('click', () => {
-      if (localPlayer.id && localPlayer.name) {
-        renderHub();
-        showView('hub');
-      } else {
-        showView('onboarding');
-      }
-    });
+          <!-- 3 ADMIN ACTION CARDS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button onclick="simulateClassmates()"
+              class="text-left rounded-2xl p-5 bg-cyan-950/35 hover:bg-cyan-950/55 border border-cyan-500/40 transition">
+              <div class="text-sm font-extrabold text-cyan-300 flex items-center gap-2">
+                <span>🤖</span><span>Simulate 6 Classmates</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">Populate realistic demo data across all 5 departments</p>
+            </button>
 
-    document.getElementById('navLeaderboardBtn').addEventListener('click', () => {
-      renderLeaderboard();
-      showView('leaderboard');
-    });
+            <button onclick="exportVulnerabilityCsv()"
+              class="text-left rounded-2xl p-5 bg-emerald-950/35 hover:bg-emerald-950/55 border border-emerald-500/40 transition">
+              <div class="text-sm font-extrabold text-emerald-300 flex items-center gap-2">
+                <span>📊</span><span>Export Vulnerability CSV</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">Download full ITM 401 metrics &amp; risk report</p>
+            </button>
 
-    document.getElementById('leaderboardBackBtn').addEventListener('click', () => {
-      if (localPlayer.id && localPlayer.name) {
-        renderHub();
-        showView('hub');
-      } else {
-        showView('onboarding');
-      }
-    });
+            <button onclick="resetAllGameData()"
+              class="text-left rounded-2xl p-5 bg-rose-950/35 hover:bg-rose-950/55 border border-rose-500/40 transition">
+              <div class="text-sm font-extrabold text-rose-300 flex items-center gap-2">
+                <span>🔄</span><span>Reset Game &amp; Wipe Data</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1.5">Clears all scores &amp; resets session back to login</p>
+            </button>
+          </div>
 
-    document.getElementById('hubViewPodiumBtn').addEventListener('click', () => {
-      renderLeaderboard();
-      showView('leaderboard');
-    });
+          <!-- 4 KPI METRICS -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Total Participants</div>
+              <div class="text-3xl font-black text-white mt-1">${total}</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Completed All 4</div>
+              <div class="text-3xl font-black text-emerald-400 mt-1">${completedAll}</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Avg Defense Score</div>
+              <div class="text-3xl font-black text-cyan-300 mt-1">${avgScore} <span class="text-base text-slate-400">/ 400</span></div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-xs text-slate-400 font-semibold">Phishing Trap Rate</div>
+              <div class="text-3xl font-black text-amber-400 mt-1">${trapRate}%</div>
+            </div>
+          </div>
 
-    document.getElementById('backToHubBtn').addEventListener('click', () => {
-      renderHub();
-      showView('hub');
-    });
+          <!-- ANALYTICS CHARTS -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-extrabold text-white mb-3">🏢 Department Readiness &amp; Risk Breakdown</h3>
+              ${deptStats.length === 0 ? `
+                <p class="text-xs text-slate-400">No player data recorded yet.</p>
+              ` : `
+                <div class="space-y-3">
+                  ${deptStats.map(ds => {
+                    const pct = Math.round((ds.avg / 400) * 100);
+                    const highRisk = pct < 75;
+                    return `
+                      <div>
+                        <div class="flex justify-between text-xs mb-1">
+                          <span class="font-bold text-slate-200">${ds.dept} (${ds.count} staff)</span>
+                          <span class="font-extrabold ${highRisk ? 'text-rose-400' : 'text-emerald-300'}">${ds.avg}/400 (${pct}%) ${highRisk ? '⚠️ High Risk' : ''}</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div class="h-full rounded-full ${highRisk ? 'bg-rose-500' : 'bg-emerald-400'}" style="width:${pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
 
-    // QR Modal
-    document.getElementById('openQrBtn').addEventListener('click', () => {
-      document.getElementById('qrModal').classList.remove('hidden');
-    });
-    document.getElementById('closeQrBtn').addEventListener('click', () => {
-      document.getElementById('qrModal').classList.add('hidden');
-    });
-    document.getElementById('copyUrlBtn').addEventListener('click', () => {
-      const input = document.getElementById('shareUrlInput');
-      input.select();
-      input.setSelectionRange(0, 99999);
-      document.execCommand('copy');
-      showToast('Class link copied to clipboard!', 'success');
-    });
+            <div class="glass-card rounded-2xl p-5">
+              <h3 class="text-sm font-extrabold text-white mb-3">🎯 Module Average Scores (Weakest Concepts)</h3>
+              ${total === 0 ? `
+                <p class="text-xs text-slate-400">No module completions recorded yet.</p>
+              ` : `
+                <div class="space-y-3">
+                  ${modStats.map(ms => {
+                    const score = ms.avg !== null ? ms.avg : 0;
+                    return `
+                      <div>
+                        <div class="flex justify-between text-xs mb-1">
+                          <span class="font-bold text-slate-200">${ms.icon} ${ms.title}</span>
+                          <span class="font-extrabold text-cyan-300">${ms.avg !== null ? `${score}/100` : 'No attempts'}</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div class="h-full rounded-full bg-cyan-400" style="width:${score}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
-    // Admin PIN Modal (PIN: 4010)
-    document.getElementById('openAdminBtn').addEventListener('click', () => {
-      document.getElementById('adminPinInput').value = '';
-      document.getElementById('pinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
-    });
-    document.getElementById('closePinBtn').addEventListener('click', () => {
-      document.getElementById('pinModal').classList.add('hidden');
-    });
-    document.getElementById('pinForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin === '4010') {
-        document.getElementById('pinModal').classList.add('hidden');
-        renderAdminAnalytics();
-        showView('admin');
-      } else {
-        showToast('Incorrect Admin PIN (Hint: 4010)', 'error');
-      }
-    });
+    // =========================================================================
+    // UTILITIES & INITIAL BOOT
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-    document.getElementById('adminExitBtn').addEventListener('click', () => {
-      if (localPlayer.id && localPlayer.name) {
-        renderHub();
-        showView('hub');
-      } else {
-        showView('onboarding');
-      }
-    });
+    function render() {
+      updateHeaderCounts();
+      const root = document.getElementById('app-root');
+      if (currentView === 'onboarding') root.innerHTML = renderOnboarding();
+      else if (currentView === 'hub') root.innerHTML = renderHub();
+      else if (currentView === 'mission') root.innerHTML = renderMission();
+      else if (currentView === 'leaderboard') root.innerHTML = renderLeaderboard();
+      else if (currentView === 'admin') root.innerHTML = renderAdmin();
+    }
 
-    // Boot Application on Window Load
-    window.addEventListener('load', initApp);
+    if (getCurrentPlayer()) startLiveClock();
+    render();
   </script>
 </body>
 </html>
